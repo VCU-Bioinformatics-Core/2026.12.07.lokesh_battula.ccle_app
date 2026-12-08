@@ -77,6 +77,13 @@
   #dataStatus { font-size: 13px; padding: 7px 10px; border-radius: 8px; background: var(--page); }
   #dataStatus.ok { background: #eaf6ef; } #dataStatus.err { background: #fdecec; }
   .msg-err { color: #b3261e; }
+  .ginput { font: inherit; font-weight: 600; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; width: 130px; }
+  #corrCard { scroll-margin-top: 140px; }
+  .corrgrid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+  @media (max-width: 1000px) { .corrgrid { grid-template-columns: 1fr; } }
+  #corrStats { margin: 10px 0 4px; }
+  #corrTbl { margin-top: 30px; }
+  #corrTbl sup, .stat sup { font-size: 70%; }
   code { font-size: 12px; background: var(--page); padding: 1px 5px; border-radius: 4px; }
 </style>
 <script src="plotly-3.4.0.min.js"></script>
@@ -115,6 +122,7 @@
     <label>Gene&nbsp; <select id="geneSel"></select></label>
     <button class="iconbtn" id="prevG" title="Previous gene (←)">◀</button>
     <button class="iconbtn" id="nextG" title="Next gene (→)">▶</button>
+    <button class="iconbtn" id="toCorr" title="Scatter plot and correlation of two genes">⇄ Correlate two genes</button>
     <div class="legend" id="legend"></div>
   </div>
 </header>
@@ -140,6 +148,24 @@
     <div class="card"><h2>Breast cancer vs other cancer types</h2><div class="hint" id="linHint"></div><div id="lin"></div></div>
     <div class="card"><h2>RNA vs copy number</h2><div class="hint">Is high expression explained by amplification? Dashed line = 2× (amplified).</div><div id="cn"></div></div>
     <div class="card"><h2>RNA vs protein</h2><div class="hint">CCLE 2019 mass-spec proteomics (Nusinow et al. 2020), about 30 breast cell lines.</div><div id="prot"></div></div>
+  </div>
+
+  <div class="card" id="corrCard" style="margin-top:16px">
+    <h2>Correlate two genes</h2>
+    <div class="hint">RNA of two genes across the breast cancer <span class="lbl"></span>, one point per model (switch cell lines /
+      organoids at the top). Pearson r measures a linear relation, Spearman ρ a monotonic one (rank-based, robust to outliers);
+      p-values are two-sided. Correlations across all models can reflect subtype differences: see the per-subtype values.</div>
+    <div class="lrow">
+      <label>Gene X&nbsp; <input id="corrX" class="ginput" list="geneOptions" spellcheck="false" autocomplete="off"></label>
+      <button class="iconbtn" id="corrSwap" title="Swap X and Y">⇄</button>
+      <label>Gene Y&nbsp; <input id="corrY" class="ginput" list="geneOptions" spellcheck="false" autocomplete="off"></label>
+      <button class="primary" id="corrGo">Correlate</button>
+      <button class="iconbtn" id="corrCsv">Download CSV</button>
+      <span class="sub" id="corrMsg"></span>
+    </div>
+    <datalist id="geneOptions"></datalist>
+    <div class="stats" id="corrStats"></div>
+    <div class="corrgrid"><div id="corr"></div><div><table id="corrTbl"></table></div></div>
   </div>
 
   <div class="card" style="margin-top:16px">
@@ -238,17 +264,19 @@ function header() {
 
 function setGene(g) { state.gene = g; update(false); }
 
-let pendingGenes = null, hashGene = null;   // gene list (and gene) from the URL, applied once the data file is loaded
+let pendingGenes = null, hashGene = null, hashCorr = [];   // gene list (and gene) from the URL, applied once the data file is loaded
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   if (M.loader && h.get("genes")) { pendingGenes = parseGeneList(h.get("genes")); hashGene = h.get("gene"); }
   if (h.get("set") && D.sets[h.get("set")]) state.set = h.get("set");
   if (h.get("gene") && M.genes.includes(h.get("gene"))) state.gene = h.get("gene");
+  hashCorr = [h.get("cx"), h.get("cy")];
 }
 function writeHash() {
   const custom = M.genes.join(",") !== BUILTIN.genes.join(",");
   history.replaceState(null, "", `#set=${state.set}&gene=${encodeURIComponent(state.gene)}` +
-    (custom ? `&genes=${encodeURIComponent(M.genes.join(","))}` : ""));
+    (custom ? `&genes=${encodeURIComponent(M.genes.join(","))}` : "") +
+    (corr.x ? `&cx=${encodeURIComponent(corr.x)}&cy=${encodeURIComponent(corr.y)}` : ""));
 }
 
 function update(all = true) {
@@ -266,6 +294,7 @@ function update(all = true) {
     "the receptor status with ESR1 below. No proteomics data exists for organoids.";
   writeHash(); stats(); if (all) heatmap(); else highlightHeat(); ranked(); byType(); lineage(); rnaCn(); rnaProt();
   geneTable(); summaryTable();
+  if (all) refreshCorr();
 }
 
 function stats() {
@@ -798,7 +827,7 @@ function initLoader() {
     const f = e.target.files[0]; if (!f) return;
     setStatus(`Reading <code>${esc(f.name)}</code> …`);
     try {
-      ALL = csvSource(await f.text(), f.name, "chosen file"); sourceReady();
+      ALL = csvSource(await f.text(), f.name, "chosen file"); sourceReady(); fillGeneOptions();
       const custom = M.genes.join(",") !== BUILTIN.genes.join(",");
       if (pendingGenes || custom) showGenes(pendingGenes || M.genes, true);   // redraw from the new file
     } catch (err) { setStatus(err.message, "err"); }
@@ -806,13 +835,174 @@ function initLoader() {
   };
   if (pendingGenes && pendingGenes.every(g => BUILTIN.genes.some(b => b.toUpperCase() === g.toUpperCase())))
     showGenes(pendingGenes, true);
-  autoLoad().then(ok => { if (ok && pendingGenes) showGenes(pendingGenes, true); });
+  autoLoad().then(ok => {
+    if (ok && pendingGenes) showGenes(pendingGenes, true);
+    if (ok) { fillGeneOptions(); if (corr.want) runCorr(...corr.want, true); }
+  });
+}
+
+// ------------------------------------------------------------------ two-gene correlation
+// RNA of any two genes across the current set's models (built-in genes, or any gene of the data
+// source). Pearson r and Spearman rho (Pearson on average ranks), two-sided p from the t
+// distribution with n - 2 df (as scipy.stats.pearsonr / spearmanr), least-squares line.
+const corr = {x: null, y: null, want: null, ticket: 0, last: null};
+
+function lgamma(z) {                  // Lanczos approximation (g = 7)
+  const c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059,
+             12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - lgamma(1 - z);
+  z -= 1; let x = c[0]; for (let i = 1; i < 9; i++) x += c[i] / (z + i);
+  const t = z + 7.5; return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+}
+function betacf(a, b, x) {            // continued fraction for the incomplete beta (Numerical Recipes)
+  const tiny = 1e-300; let c = 1, d = 1 - (a + b) * x / (a + 1); if (Math.abs(d) < tiny) d = tiny; d = 1 / d; let h = d;
+  for (let m = 1; m <= 300; m++) {
+    const m2 = 2 * m; let aa = m * (b - m) * x / ((a + m2 - 1) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < tiny) d = tiny; c = 1 + aa / c; if (Math.abs(c) < tiny) c = tiny; d = 1 / d; h *= d * c;
+    aa = -(a + m) * (a + b + m) * x / ((a + m2) * (a + m2 + 1));
+    d = 1 + aa * d; if (Math.abs(d) < tiny) d = tiny; c = 1 + aa / c; if (Math.abs(c) < tiny) c = tiny; d = 1 / d;
+    const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-15) break;
+  }
+  return h;
+}
+function ibeta(a, b, x) {             // regularized incomplete beta I_x(a, b)
+  if (x <= 0) return 0; if (x >= 1) return 1;
+  const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+  return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b;
+}
+function pCorr(r, n) {                // two-sided p for a correlation coefficient, t test with n - 2 df
+  if (r === null || n < 3) return null;
+  if (Math.abs(r) >= 1) return 0;
+  const df = n - 2; return ibeta(df / 2, 0.5, df / (df + r * r * df / (1 - r * r)));
+}
+const fmtP = p => p === null ? "–" : p === 0 ? "< 1e-300" : p < 1e-4 ? p.toExponential(1).replace("e", "×10^") : p.toPrecision(2);
+const fmtPh = p => fmtP(p).replace(/×10\^(-?\d+)/, (m, e) => `×10<sup>${e}</sup>`);
+function strength(r) {
+  if (r === null) return "–";
+  const a = Math.abs(r), w = a < 0.1 ? "no" : a < 0.3 ? "weak" : a < 0.5 ? "moderate" : a < 0.7 ? "strong" : "very strong";
+  return a < 0.1 ? "No correlation" : `${r > 0 ? "Positive" : "Negative"}, ${w}`;
+}
+function corrStats(X, Y) {
+  const n = X.length, r = n >= 3 ? pearson(X, Y) : null, rho = n >= 3 ? pearson(rankAvg(X), rankAvg(Y)) : null;
+  return {n, r, rho, pr: pCorr(r, n), prho: pCorr(rho, n)};
+}
+
+function resolveGene(q) {
+  q = String(q || "").trim().toUpperCase(); if (!q) return null;
+  const b = M.genes.concat(BUILTIN.genes).find(g => g.toUpperCase() === q);
+  return b || (ALL.genes ? ALL.genes.get(q) || null : null);
+}
+async function rnaFor(g) {             // RNA of gene g, aligned with the current set's models
+  const s = S(), ids = s.models.id;
+  const align = (srcIds, vals) => { const pos = new Map(srcIds.map((id, i) => [id, i]));
+    return ids.map(id => pos.has(id) ? vals[pos.get(id)] ?? null : null); };
+  for (const src of [s, BUILTIN.sets[state.set]]) if (src && src.rna[g]) return align(src.models.id, src.rna[g]);
+  if (!ALL.genes || !ALL.genes.has(g.toUpperCase())) return null;
+  await ALL.ensure([g]);
+  const e = ALL.rec(g); return e.r ? align(ALL.models.id, e.r) : null;
+}
+function corrMsg(html, err) { const el = document.getElementById("corrMsg"); el.innerHTML = html; el.className = err ? "sub msg-err" : "sub"; }
+
+async function runCorr(qx, qy, quiet) {
+  const gx = resolveGene(qx), gy = resolveGene(qy), ticket = ++corr.ticket;
+  const bad = [[qx, gx], [qy, gy]].filter(([q, g]) => !g).map(([q]) => q || "(empty)");
+  if (bad.length) {
+    corr.want = [qx, qy];                       // retried once the data are loaded
+    const waiting = M.loader && !ALL.genes;
+    return corrMsg(waiting ? "Waiting for the data to load …" : `Not found: ${esc(bad.join(", "))}` +
+      (M.loader ? "" : " (this report has only its built-in genes)"), !waiting);
+  }
+  if (gx === gy) return corrMsg("Pick two different genes.", true);
+  corr.want = null;
+  if (!quiet) corrMsg("Loading …");
+  let vx, vy;
+  try { [vx, vy] = await Promise.all([rnaFor(gx), rnaFor(gy)]); }
+  catch (e) { return corrMsg(`Could not load the data (${esc(e.message)}).`, true); }
+  if (ticket !== corr.ticket) return;
+  const none = [[gx, vx], [gy, vy]].filter(([g, v]) => !v).map(([g]) => g);
+  if (none.length) return corrMsg(`No expression data for ${esc(none.join(", "))}.`, true);
+  corr.x = gx; corr.y = gy;
+  document.getElementById("corrX").value = gx; document.getElementById("corrY").value = gy;
+  corrMsg(""); drawCorr(vx, vy); writeHash();
+}
+
+function drawCorr(vx, vy) {
+  const s = S(), gx = corr.x, gy = corr.y;
+  const idx = s.models.id.map((_, i) => i).filter(i => vx[i] !== null && vy[i] !== null);
+  const st = corrStats(idx.map(i => vx[i]), idx.map(i => vy[i]));
+  corr.last = {set: state.set, x: gx, y: gy, ...st, idx, vx, vy};
+  const box = (v, l) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`;
+  document.getElementById("corrStats").innerHTML =
+    box(fmt(st.r), `Pearson r · p = ${fmtPh(st.pr)}`) + box(fmt(st.rho), `Spearman ρ · p = ${fmtPh(st.prho)}`) +
+    box(st.n, `${s.label} with RNA for both`) + box(strength(st.r), "direction and strength (Pearson r)");
+  if (st.n < 3) { document.getElementById("corrTbl").innerHTML = ""; return empty("corr", "Fewer than 3 models with data for both genes"); }
+  clearEmpty("corr");
+  const X = idx.map(i => vx[i]), Y = idx.map(i => vy[i]), n = X.length;
+  const mx = X.reduce((a, b) => a + b, 0) / n, my = Y.reduce((a, b) => a + b, 0) / n;
+  let sxy = 0, sxx = 0; X.forEach((x, k) => { sxy += (x - mx) * (Y[k] - my); sxx += (x - mx) ** 2; });
+  const slope = sxx ? sxy / sxx : 0, x0 = Math.min(...X), x1 = Math.max(...X);
+  const hov = `<b>%{customdata[0]}</b><br>%{customdata[1]}<br>${esc(gx)}: %{x:.2f}<br>${esc(gy)}: %{y:.2f}<extra></extra>`;
+  const traces = present(s, idx).map(t => {
+    const ii = idx.filter(i => s.models.subtype[i] === t);
+    return {type: "scatter", mode: "markers", name: t, x: ii.map(i => vx[i]), y: ii.map(i => vy[i]),
+            customdata: ii.map(i => [s.models.name[i], t]), hovertemplate: hov,
+            marker: {color: M.colors[t], symbol: M.symbols[t], size: 10, line: {color: "#fff", width: 1}}};
+  });
+  if (sxx) traces.push({type: "scatter", mode: "lines", name: "Least-squares fit", x: [x0, x1],
+    y: [my + slope * (x0 - mx), my + slope * (x1 - mx)], line: {color: "#191919", width: 1.5, dash: "dash"}, hoverinfo: "skip"});
+  Plotly.react("corr", traces, L({height: 480, margin: {l: 60, r: 10, t: 40, b: 55},
+    legend: {font: {size: 11}, orientation: "h", x: 0, y: 1.02, yanchor: "bottom"},
+    xaxis: {title: {text: `${gx} RNA log2(TPM+1)`}}, yaxis: {title: {text: `${gy} RNA log2(TPM+1)`}},
+    annotations: [{xref: "paper", yref: "paper", x: .01, y: .99, xanchor: "left", yanchor: "top", showarrow: false, align: "left",
+      bgcolor: "rgba(255,255,255,.85)", font: {size: 12},
+      text: `Pearson r = ${fmt(st.r)} (p = ${fmtPh(st.pr)})<br>Spearman ρ = ${fmt(st.rho)} (p = ${fmtPh(st.prho)})<br>n = ${st.n}`}]}), CFG);
+  // per subtype
+  const rows = present(s, idx).map(t => { const ii = idx.filter(i => s.models.subtype[i] === t);
+    return [t, corrStats(ii.map(i => vx[i]), ii.map(i => vy[i]))]; });
+  document.getElementById("corrTbl").innerHTML =
+    "<thead><tr><th>Subtype</th><th>n</th><th>Pearson r</th><th>p</th><th>Spearman ρ</th><th>p</th></tr></thead><tbody>" +
+    [["All", st], ...rows].map(([t, c]) => `<tr${t === "All" ? ' style="font-weight:600"' : ""}><td>${t === "All" ? `All ${s.label}` :
+      `<span class="pill" style="background:${rgba(M.colors[t], .3)}">${esc(t)}</span>`}</td><td class="num">${c.n}</td>` +
+      (c.n >= 5 ? `<td class="num">${fmt(c.r)}</td><td class="num">${fmtPh(c.pr)}</td><td class="num">${fmt(c.rho)}</td><td class="num">${fmtPh(c.prho)}</td>`
+                : `<td colspan="4" class="sub">too few models (n &lt; 5)</td>`) + "</tr>").join("") + "</tbody>";
+}
+
+function corrCsv() {
+  const c = corr.last; if (!c) return;
+  const s = S(), q = v => { const t = String(v ?? ""); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  const lines = [[S().colLabel, "DepMap ID", "Subtype", `${c.x} log2(TPM+1)`, `${c.y} log2(TPM+1)`].map(q).join(",")]
+    .concat(s.models.id.map((id, i) => [s.models.name[i], id, s.models.subtype[i], c.vx[i], c.vy[i]].map(q).join(",")));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([lines.join("\n")], {type: "text/csv"}));
+  a.download = `${c.x}_vs_${c.y}_breast_${c.set}.csv`; a.click(); URL.revokeObjectURL(a.href);
+}
+
+function fillGeneOptions() {           // autocomplete: every gene of the data source, else the built-in ones
+  const all = ALL.genes ? [...ALL.genes.values()] : [...new Set(M.genes.concat(BUILTIN.genes))];
+  document.getElementById("geneOptions").innerHTML = all.sort().map(g => `<option value="${esc(g)}">`).join("");
+}
+
+function initCorr(hx, hy) {
+  const ix = document.getElementById("corrX"), iy = document.getElementById("corrY");
+  ix.value = hx || M.genes[0] || ""; iy.value = hy || M.genes[1] || M.genes[0] || "";
+  const go = () => runCorr(ix.value, iy.value);
+  document.getElementById("corrGo").onclick = go;
+  [ix, iy].forEach(el => el.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); go(); } }));
+  document.getElementById("corrSwap").onclick = () => { [ix.value, iy.value] = [iy.value, ix.value]; go(); };
+  document.getElementById("corrCsv").onclick = corrCsv;
+  document.getElementById("toCorr").onclick = () => document.getElementById("corrCard").scrollIntoView({behavior: "smooth"});
+  fillGeneOptions();
+  runCorr(ix.value, iy.value, true);
+}
+function refreshCorr() {               // set changed: same two genes, other models
+  if (corr.x && corr.y) runCorr(corr.x, corr.y, true);
 }
 
 readHash();
 header();
 update();
 if (M.loader) initLoader();
+initCorr(...hashCorr);
 </script>
 </body>
 </html>

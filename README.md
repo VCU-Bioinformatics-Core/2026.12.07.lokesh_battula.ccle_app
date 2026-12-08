@@ -8,7 +8,10 @@ DepMap 26Q3 Public (Broad Institute) and CCLE 2019 proteomics.
 - Type or paste any gene list (comma- or newline-separated) at the top of the page and press
   **Show genes**. 20,088 genes are available; the page loads only the data it needs.
 - Switch between cell lines and organoids; pick a gene (or use the arrow keys); hover any point.
-- Links keep the view: `index.html#set=cell_lines&gene=EGFR&genes=MYC,EGFR,ERBB2`
+- **Correlate two genes** (button at the top, card below the plots): scatter plot of any two
+  genes' RNA across the cell lines or organoids, with Pearson r and Spearman rho, p-values, a
+  fitted line and per-subtype values.
+- Links keep the view: `index.html#set=cell_lines&gene=EGFR&genes=MYC,EGFR,ERBB2&cx=ESR1&cy=GATA3`
 - "Data sources and methods" at the bottom of the page explains units, thresholds and subtypes.
 
 ## Data
