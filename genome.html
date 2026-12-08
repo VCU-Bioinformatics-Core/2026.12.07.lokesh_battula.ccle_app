@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genome Navigator · breast cancer models</title>
+<link rel="stylesheet" href="vendor/epgg/epgg.css">
+<style>
+  :root { --surface: #ffffff; --page: #f6f7f9; --text: #191919; --text2: #666666; --line: #e3e5e8;
+          --accent: #2370cd; --chip: #eef3fb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text);
+         font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header { background: var(--surface); border-bottom: 1px solid var(--line); padding: 14px 28px 12px; }
+  .home { font-size: 13px; color: var(--accent); text-decoration: none; }
+  h1 { font-size: 20px; margin: 2px 0 2px; }
+  .sub { color: var(--text2); font-size: 13px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin-top: 10px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; background: var(--surface); padding: 7px 14px; font: inherit; cursor: pointer; color: var(--text2); }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: var(--accent); color: #fff; }
+  .seg.small button { padding: 4px 10px; font-size: 12.5px; }
+  .ginput { font: inherit; font-weight: 600; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; width: 240px; }
+  .primary { border: 0; background: var(--accent); color: #fff; border-radius: 8px; padding: 7px 14px; font: inherit;
+             font-weight: 600; cursor: pointer; }
+  .iconbtn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 10px; cursor: pointer;
+             font: inherit; color: var(--text); text-decoration: none; display: inline-block; }
+  .iconbtn.on { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); border-color: var(--accent);
+                color: var(--accent); font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px;
+          padding: 3px 10px 3px 8px; font-size: 12.5px; cursor: pointer; background: var(--surface); color: var(--text); }
+  .chip i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+  .chip.off { opacity: .45; text-decoration: line-through; }
+  .chip input { margin: 0; }
+  main { max-width: 1600px; margin: 0 auto; padding: 14px 20px 60px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px;
+          margin-bottom: 14px; }
+  .card h2 { font-size: 15px; margin: 0 0 4px; }
+  .lrow { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+  .lrow + .lrow { margin-top: 8px; }
+  .lab { color: var(--text2); font-size: 12.5px; }
+  .scale { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text2); }
+  .scale .bar { width: 120px; height: 10px; border-radius: 3px; border: 1px solid var(--line); }
+  .mk { display: inline-block; width: 4px; height: 12px; border-radius: 1px; vertical-align: -2px; }
+  #embedWrap { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px; overflow-x: auto; }
+  #embed { min-height: 200px; }
+  .msg-err { color: #b3261e; }
+  .note { background: #fff8e6; border: 1px solid #f2d59b; border-radius: 10px; padding: 7px 12px; font-size: 12.5px; margin: 8px 0 0; }
+  #addPanel { display: none; }
+  #addPanel.open { display: block; }
+  #addPanel table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  #addPanel td { padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  #addPanel td.src { color: var(--text2); font-size: 12px; }
+  #addPanel input[type=text], #addPanel select { font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; }
+  #customUrl { width: 520px; max-width: 100%; }
+  details.methods summary { cursor: pointer; font-weight: 600; }
+  details.methods div { font-size: 13px; max-width: 1150px; }
+  details.methods li { margin: 3px 0; }
+  code { font-size: 12px; background: var(--page); padding: 1px 5px; border-radius: 4px; }
+  footer { color: var(--text2); font-size: 12px; text-align: center; margin-top: 20px; }
+</style>
+<script src="vendor/epgg/react.production.min.js"></script>
+<script src="vendor/epgg/react-dom.production.min.js"></script>
+<script src="vendor/epgg/three.min.js"></script>
+<script>
+  // The WashU embed expects these globals; they are only used by plot-type tracks this page does not show.
+  window.Plotly = window.Plotly || {};
+  window.createPlotlyComponent = window.createPlotlyComponent || {default: () => () => null};
+</script>
+<script src="vendor/epgg/epgg.js"></script>
+</head>
+<body>
+<header>
+  <a class="home" href="index.html">← All tools</a>
+  <h1>Genome Navigator</h1>
+  <div class="sub">Mutations, RNA and copy number of breast cancer <span class="lbl">cell lines</span> along the genome
+    (hg38), in the WashU Epigenome Browser. Data: DepMap 26Q3 Public.</div>
+  <div class="controls">
+    <div class="seg" id="setTabs"></div>
+    <form id="goForm" class="lrow" style="gap:8px">
+      <input id="where" class="ginput" list="geneOptions" spellcheck="false" autocomplete="off"
+             placeholder="Gene or chr17:39,600,000-39,800,000" aria-label="Gene or locus">
+      <button class="primary" type="submit">Go</button>
+    </form>
+    <datalist id="geneOptions"></datalist>
+    <span class="sub" id="status">Loading …</span>
+  </div>
+</header>
+<main>
+  <div class="card">
+    <div class="lrow">
+      <span class="lab">Tracks</span>
+      <div class="chips" id="groupChips"></div>
+      <span class="lab" style="margin-left:8px">Rows</span>
+      <div class="seg small" id="orderSeg"><button data-k="data" class="on">Grouped by data type</button><button data-k="model">Grouped by model</button></div>
+      <span class="lab">Row height</span>
+      <div class="seg small" id="heightSeg"><button data-k="6">S</button><button data-k="10" class="on">M</button><button data-k="16">L</button></div>
+      <button class="iconbtn" id="addBtn" aria-expanded="false">Add tracks …</button>
+      <a class="iconbtn" id="fullLink" target="_blank" rel="noopener" hidden>Open in the full WashU browser ↗</a>
+    </div>
+    <div class="lrow">
+      <span class="lab">Subtypes</span>
+      <div class="chips" id="subChips"></div>
+    </div>
+    <div class="lrow">
+      <span class="lab">Colors</span>
+      <span class="scale">RNA log2(TPM+1) 0 <span class="bar" style="background:linear-gradient(90deg,#ffffff,#1757ac)"></span> ≥ 10</span>
+      <span class="scale">Copy number 0.25× <span class="bar" style="background:linear-gradient(90deg,#1757ac,#ffffff,#c42a2b)"></span> 4×
+        <span title="log2 of the copy-number ratio; 0 = the model's ploidy">(log2 ratio −2 … 2)</span></span>
+      <span class="scale" id="mutKey"></span>
+    </div>
+    <div class="card" id="addPanel" style="margin:10px 0 0">
+      <h2>Add tracks</h2>
+      <div class="sub" style="margin-bottom:6px">Public tracks loaded straight from their source (ENCODE, UCSC); nothing is
+        copied to this site. They are drawn under the breast-model tracks. Most signal tracks here are from MCF-7 (luminal);
+        other cell types are on the <a href="https://www.encodeproject.org/" target="_blank" rel="noopener">ENCODE portal</a>
+        and in the full WashU browser's public track hubs.</div>
+      <table id="presetTbl"></table>
+      <div class="lrow" style="margin-top:10px">
+        <span class="lab">Your own track</span>
+        <input type="text" id="customUrl" placeholder="https://…/file.bigWig  (public URL; the host must allow cross-origin range requests)">
+        <select id="customType">
+          <option value="bigwig">bigWig</option><option value="bigbed">bigBed</option>
+          <option value="bedgraph">bedGraph (.gz + .tbi)</option><option value="bed">BED (.gz + .tbi)</option>
+          <option value="vcf">VCF (.gz + .tbi)</option><option value="categorical">categorical BED (.gz + .tbi)</option>
+          <option value="hic">Hi-C (.hic)</option>
+        </select>
+        <input type="text" id="customName" placeholder="Name" style="width:160px">
+        <button class="primary" id="customAdd">Add</button>
+      </div>
+      <div class="chips" id="customChips" style="margin-top:8px"></div>
+    </div>
+  </div>
+
+  <div id="embedWrap"><div id="embed"></div></div>
+  <div class="note" id="tip">Drag the tracks to move along the genome; use the zoom buttons or type a gene above.
+    Click a mutation for its details; right-click a track name for its options. Track names show the model; the colored
+    boxes on the right show the subtype (and data type).</div>
+
+  <div class="card" style="margin-top:14px">
+    <details class="methods"><summary>Data and methods</summary><div>
+      <ul>
+        <li><b>Mutations</b>: DepMap 26Q3 Public OmicsSomaticMutations (Mutect2, hg38), protein-altering only (VEP impact HIGH or
+          MODERATE), one mark per variant per model, in three tracks: <i>Hotspot</i> (DepMap flag), <i>Likely loss of
+          function</i> (DepMap <code>LikelyLoF</code> or tumor-suppressor high impact) and <i>Other protein-altering</i>.
+          The public DepMap release has no non-coding calls. Calls are tumor-only, so some germline variants may be
+          included. The <i>Allele fraction</i> track draws the same variants at height = allele fraction.</li>
+        <li><b>RNA</b>: log2(TPM+1), drawn over each gene's span (RefSeq). Where two genes overlap, the higher value is
+          shown; hover or zoom in to separate them.</li>
+        <li><b>Copy number</b>: DepMap gene-level copy number relative to the model's ploidy (WGS; exome for models without
+          WGS, marked <code>CN (WES)</code>), drawn as log2 of the ratio: 0 = ploidy, 1 = twice (amplification threshold
+          on the other pages), −1 = half. It is one value per gene, not segment breakpoints.</li>
+        <li><b>Genes</b>: NCBI RefSeq (GRCh38) MANE Select transcripts; genes without one are drawn as a plain span.</li>
+        <li><b>Browser</b>: WashU Epigenome Browser (embedded build 53.6.0; Li D, et al. <i>Nucleic Acids Research</i> 2019,
+          gkz348), used under its <a href="vendor/epgg/LICENSE.txt">non-commercial license</a>. "Open in the full WashU
+          browser" loads the same tracks on epigenomegateway.wustl.edu, where its public hubs (Roadmap, ENCODE, 4DN …)
+          can be added.</li>
+        <li>Files: <code>tracks/</code> (bigWig rows; bgzip + tabix VCF, qBED and refbed); formats in the header of
+          <code>06_build_genome.py</code>. See also the <a href="https://github.com/VCU-Bioinformatics-Core/2026.12.07.lokesh_battula.ccle_app/blob/main/docs/data_status.md">data status</a> page.</li>
+      </ul>
+    </div></details>
+  </div>
+  <footer>Data: DepMap 26Q3 Public (CC BY 4.0). Built 2026-12-08 by the VCU Bioinformatics Core. Genome browser: WashU
+    Epigenome Browser (Li et al. 2019; non-commercial license). Gene models: NCBI RefSeq.</footer>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const ABS = u => new URL(u, location.href).href;
+const HUB = "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/hub___SET__.json";            // absolute URL of tracks/hub.json on the hosted site ("" when not known)
+const GROUPS = [["mut", "Mutations", true], ["af", "Allele fraction", false], ["expr", "RNA rows", true],
+                ["cn", "Copy-number rows", true], ["genes", "Genes", true]];
+const PRESETS = [
+  {k: "ccre", name: "ENCODE cCREs (candidate regulatory elements, all cell types)", type: "bigbed",
+   url: "https://hgdownload.soe.ucsc.edu/gbdb/hg38/encode3/ccre/encodeCcreCombined.bb", src: "ENCODE SCREEN v3 via UCSC", options: {height: 24}},
+  {k: "h3k27ac", name: "MCF-7 H3K27ac (active enhancers and promoters)", type: "bigwig",
+   url: "https://www.encodeproject.org/files/ENCFF063VLJ/@@download/ENCFF063VLJ.bigWig", src: "ENCODE ENCFF063VLJ, fold change", options: {color: "#e07b00", height: 40}},
+  {k: "h3k4me3", name: "MCF-7 H3K4me3 (active promoters)", type: "bigwig",
+   url: "https://www.encodeproject.org/files/ENCFF267OQQ/@@download/ENCFF267OQQ.bigWig", src: "ENCODE ENCFF267OQQ, fold change", options: {color: "#c42a2b", height: 40}},
+  {k: "atac", name: "MCF-7 ATAC-seq (open chromatin)", type: "bigwig",
+   url: "https://www.encodeproject.org/files/ENCFF782BVX/@@download/ENCFF782BVX.bigWig", src: "ENCODE ENCFF782BVX, fold change", options: {color: "#2a9d55", height: 40}},
+  {k: "esr1", name: "MCF-7 ESR1 (ERα) binding", type: "bigwig",
+   url: "https://www.encodeproject.org/files/ENCFF237WTX/@@download/ENCFF237WTX.bigWig", src: "ENCODE ENCFF237WTX, fold change", options: {color: "#257de0", height: 40}},
+  {k: "foxa1", name: "MCF-7 FOXA1 binding", type: "bigwig",
+   url: "https://www.encodeproject.org/files/ENCFF795BHZ/@@download/ENCFF795BHZ.bigWig", src: "ENCODE ENCFF795BHZ, fold change", options: {color: "#7b3fb5", height: 40}},
+  {k: "ctcf", name: "MCF-7 CTCF binding (insulators, loop anchors)", type: "bigwig",
+   url: "https://www.encodeproject.org/files/ENCFF157EYO/@@download/ENCFF157EYO.bigWig", src: "ENCODE ENCFF157EYO, fold change", options: {color: "#555555", height: 40}},
+  {k: "phylop", name: "Conservation (phyloP, 100 vertebrates)", type: "bigwig",
+   url: "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/phyloP100way/hg38.phyloP100way.bw", src: "UCSC", options: {color: "#3c3c96", color2: "#b4641e", height: 40}},
+  {k: "washu", name: "RefSeq and GENCODE genes from the WashU server (all transcripts)", type: "geneannotation",
+   src: "WashU Epigenome Browser API", tracks: [{type: "geneannotation", name: "refGene", genome: "hg38"},
+                                               {type: "geneannotation", name: "gencodeV29", genome: "hg38"}]},
+];
+const st = {M: null, set: "cell_lines", region: null, show: {}, off: new Set(), order: "data", h: 10, presets: new Set(),
+            custom: [], first: [], lastRegion: null};
+GROUPS.forEach(([k, , on]) => st.show[k] = on);
+
+// ---------------------------------------------------------------- regions
+function parseLocus(q) {
+  const m = q.replace(/[,\s]/g, "").match(/^(chr)?([0-9]{1,2}|X|Y|M):(\d+)-(\d+)$/i);
+  if (!m) return null;
+  const a = +m[3], b = +m[4];
+  return b > a ? `chr${m[2].toUpperCase()}:${a}-${b}` : null;
+}
+function geneRegion(g) {
+  const r = st.M.genes[g];
+  if (!r) return null;
+  const pad = Math.max(Math.round((r[2] - r[1]) * 0.25), 5000);
+  return `${r[0]}:${Math.max(0, r[1] - pad)}-${r[2] + pad}`;
+}
+function resolveGene(q) {
+  const u = q.trim().toUpperCase();
+  if (st.M.genes[u]) return u;
+  return Object.keys(st.M.genes).find(g => g.toUpperCase() === u) || null;
+}
+function shownRegion() {          // the region the browser shows now (after the user's own panning/zooming)
+  const el = [...$("embed").querySelectorAll("button, span, div, input")].find(e =>
+    !e.children.length && /^chr[0-9XYM]+:\d+-\d+$/.test((e.value || e.textContent || "").trim()));
+  return el ? (el.value || el.textContent).trim() : null;
+}
+
+// ---------------------------------------------------------------- tracks
+function models() {
+  const order = new Map(st.first.map((id, i) => [id, i]));
+  const ms = st.M.models.filter(m => m.set === st.set && !st.off.has(m.subtype));
+  return ms.sort((a, b) => (order.has(b.id) - order.has(a.id)) || ((order.get(a.id) ?? 0) - (order.get(b.id) ?? 0)) ||
+    (st.M.subtypeOrder.indexOf(a.subtype) - st.M.subtypeOrder.indexOf(b.subtype)) || a.name.localeCompare(b.name));
+}
+function meta(m, data, color) {
+  return {Subtype: {name: m.subtype, color: st.M.colors[m.subtype] || "#c9c9c9"}, Data: {name: data, color}};
+}
+function rowTrack(m, kind) {
+  const first = st.first.includes(m.id) ? "▲ " : "";
+  if (kind === "expr") return {type: "bigwig", name: `${first}${m.name} · RNA`, url: ABS(`tracks/expr/${m.id}.bw`),
+    options: {displayMode: "heatmap", height: st.h, color: "#1757ac", yScale: "fixed", yMin: 0, yMax: 10},
+    metadata: meta(m, "RNA", "#1757ac")};
+  return {type: "bigwig", name: `${first}${m.name} · CN${m.cn && /WES/i.test(m.cn) ? " (WES)" : ""}`, url: ABS(`tracks/cn/${m.id}.bw`),
+    options: {displayMode: "heatmap", height: st.h, color: "#c42a2b", color2: "#1757ac", yScale: "fixed", yMin: -2, yMax: 2},
+    metadata: meta(m, "Copy number", "#c42a2b")};
+}
+function buildTracks() {
+  const T = [];
+  if (st.show.genes) T.push({type: "refbed", name: "Genes (RefSeq MANE Select)", url: ABS("tracks/genes.refbed.gz"),
+                             options: {maxRows: 3}});
+  if (st.show.mut) for (const c of st.M.mutClasses)
+    T.push({type: "vcf", name: `Mutations · ${c.label}`, url: ABS(`tracks/mut_${st.set}_${c.k}.vcf.gz`),
+            options: {highValueColor: c.color, lowValueColor: c.color, color: c.color, rowHeight: 9, maxRows: 25}});
+  if (st.show.af) T.push({type: "qbed", name: "Allele fraction (all mutations)", url: ABS(`tracks/af_${st.set}.qbed.gz`),
+                          options: {height: 60, color: "#c42a2b", markerSize: 4, logScale: "none"}});
+  const ms = models(), kinds = ["expr", "cn"].filter(k => st.show[k]);
+  const ok = (m, k) => k === "expr" ? m.expr : m.cnTrack;
+  if (st.order === "data") { for (const k of kinds) for (const m of ms) if (ok(m, k)) T.push(rowTrack(m, k)); }
+  else for (const m of ms) for (const k of kinds) if (ok(m, k)) T.push(rowTrack(m, k));
+  for (const p of PRESETS) if (st.presets.has(p.k)) {
+    if (p.tracks) T.push(...p.tracks.map(t => Object.assign({}, t)));
+    else T.push({type: p.type, name: p.name, url: p.url, options: Object.assign({}, p.options)});
+  }
+  for (const c of st.custom) T.push({type: c.type, name: c.name || c.url.split("/").pop(), url: c.url});
+  return T;
+}
+
+// ---------------------------------------------------------------- render
+let renderTimer = null;
+function render(region) {
+  const el = $("embed");
+  const now = region || shownRegion() || st.region;
+  st.region = now;
+  const tracks = buildTracks();
+  const contents = {genomeName: "hg38", displayRegion: now, trackLegendWidth: 190, isShowingNavigator: true,
+                    tracks, metadataTerms: ["Subtype", "Data"]};
+  try { ReactDOM.unmountComponentAtNode(el); } catch (e) { /* first render */ }
+  el.innerHTML = "";
+  renderBrowserInElement(contents, el);
+  const nRows = tracks.filter(t => t.type === "bigwig" && /· (RNA|CN)/.test(t.name)).length;
+  $("status").textContent = `${now} · ${models().length} ${st.M.sets[st.set]} · ${nRows} rows`;
+  $("status").className = "sub";
+  writeHash();
+  updateFullLink();
+}
+function rerender() { clearTimeout(renderTimer); renderTimer = setTimeout(() => render(), 150); }
+
+function updateFullLink() {
+  const a = $("fullLink");
+  if (!HUB) { a.hidden = true; return; }
+  a.hidden = false;
+  a.href = `https://epigenomegateway.wustl.edu/browser/?genome=hg38&hub=${encodeURIComponent(HUB.replace("__SET__", st.set))}` +
+           `&position=${encodeURIComponent(st.region)}`;
+}
+
+// ---------------------------------------------------------------- hash
+function writeHash() {
+  const h = new URLSearchParams();
+  h.set("set", st.set);
+  if (st.gene && geneRegion(st.gene) === st.region) h.set("gene", st.gene); else h.set("region", st.region);
+  const show = GROUPS.filter(([k]) => st.show[k]).map(([k]) => k).join(",");
+  if (show !== GROUPS.filter(g => g[2]).map(g => g[0]).join(",")) h.set("tracks", show);
+  if (st.off.size) h.set("hide", [...st.off].map(s => st.M.subtypeOrder.indexOf(s)).join(","));
+  if (st.order !== "data") h.set("order", st.order);
+  if (st.h !== 10) h.set("h", st.h);
+  if (st.presets.size) h.set("add", [...st.presets].join(","));
+  if (st.first.length) h.set("first", st.first.join(","));
+  st.custom.forEach(c => h.append("url", `${c.type}|${c.name}|${c.url}`));
+  history.replaceState(null, "", "#" + h.toString().replace(/%3A/g, ":").replace(/%2C/g, ","));
+}
+function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (st.M.sets[h.get("set")]) st.set = h.get("set");
+  if (h.get("tracks") !== null) { const s = new Set(h.get("tracks").split(",")); GROUPS.forEach(([k]) => st.show[k] = s.has(k)); }
+  if (h.get("hide")) h.get("hide").split(",").forEach(i => st.M.subtypeOrder[+i] && st.off.add(st.M.subtypeOrder[+i]));
+  if (h.get("order") === "model") st.order = "model";
+  if ([6, 10, 16].includes(+h.get("h"))) st.h = +h.get("h");
+  if (h.get("add")) h.get("add").split(",").forEach(k => PRESETS.some(p => p.k === k) && st.presets.add(k));
+  if (h.get("first")) st.first = h.get("first").split(",").filter(Boolean);
+  h.getAll("url").forEach(v => { const [type, name, ...u] = v.split("|"); if (u.length) st.custom.push({type, name, url: u.join("|")}); });
+  const g = h.get("gene") && resolveGene(h.get("gene"));
+  const loc = h.get("region") && parseLocus(h.get("region"));
+  if (g) { st.gene = g; return geneRegion(g); }
+  return loc || null;
+}
+
+// ---------------------------------------------------------------- controls
+function drawControls() {
+  const M = st.M;
+  $("setTabs").innerHTML = Object.entries(M.sets).map(([k, lab]) =>
+    `<button data-k="${k}"${k === st.set ? ' class="on"' : ""}>${lab[0].toUpperCase() + lab.slice(1)} (${M.models.filter(m => m.set === k).length})</button>`).join("");
+  $("setTabs").querySelectorAll("button").forEach(b => b.onclick = () => {
+    if (b.dataset.k === st.set) return;
+    st.set = b.dataset.k; st.first = []; drawControls(); rerender();
+  });
+  document.querySelectorAll(".lbl").forEach(el => el.textContent = M.sets[st.set]);
+  $("groupChips").innerHTML = GROUPS.map(([k, lab]) =>
+    `<label class="chip"><input type="checkbox" data-k="${k}"${st.show[k] ? " checked" : ""}> ${lab}</label>`).join("");
+  $("groupChips").querySelectorAll("input").forEach(i => i.onchange = () => { st.show[i.dataset.k] = i.checked; rerender(); });
+  const present = M.subtypeOrder.filter(s => M.models.some(m => m.set === st.set && m.subtype === s));
+  $("subChips").innerHTML = present.map(s => {
+    const n = M.models.filter(m => m.set === st.set && m.subtype === s).length;
+    return `<button class="chip${st.off.has(s) ? " off" : ""}" data-s="${esc(s)}" title="Show or hide these models"><i style="background:${M.colors[s]}"></i>${esc(s)} (${n})</button>`;
+  }).join("") + `<button class="chip" id="subAll">All</button>`;
+  $("subChips").querySelectorAll("button[data-s]").forEach(b => b.onclick = () => {
+    const s = b.dataset.s; st.off.has(s) ? st.off.delete(s) : st.off.add(s); drawControls(); rerender();
+  });
+  $("subAll").onclick = () => { st.off.clear(); drawControls(); rerender(); };
+  $("mutKey").innerHTML = "Mutations " + M.mutClasses.map(c => `<span class="mk" style="background:${c.color}"></span> ${esc(c.label)}`).join(" &nbsp;");
+  $("orderSeg").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.k === st.order));
+  $("heightSeg").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.k === st.h));
+  $("presetTbl").innerHTML = PRESETS.map(p => `<tr><td><label><input type="checkbox" data-k="${p.k}"${st.presets.has(p.k) ? " checked" : ""}> ${esc(p.name)}</label></td>
+      <td class="src">${esc(p.src)}</td></tr>`).join("");
+  $("presetTbl").querySelectorAll("input").forEach(i => i.onchange = () => {
+    i.checked ? st.presets.add(i.dataset.k) : st.presets.delete(i.dataset.k); rerender(); });
+  $("customChips").innerHTML = st.custom.map((c, i) =>
+    `<span class="chip">${esc(c.name || c.url)} <button class="iconbtn" data-i="${i}" style="padding:0 6px" title="Remove">×</button></span>`).join("");
+  $("customChips").querySelectorAll("button").forEach(b => b.onclick = () => { st.custom.splice(+b.dataset.i, 1); drawControls(); rerender(); });
+}
+
+function go(q) {
+  q = q.trim();
+  if (!q) return;
+  const g = resolveGene(q), loc = parseLocus(q);
+  if (!g && !loc) { $("status").textContent = `Not found: ${q}. Type a gene symbol or chr:start-end.`; $("status").className = "sub msg-err"; return; }
+  st.gene = g || null;
+  $("where").value = g || loc;
+  render(g ? geneRegion(g) : loc);
+}
+
+(async function init() {
+  try {
+    if (typeof renderBrowserInElement !== "function") throw new Error("the genome browser script did not load");
+    const r = await fetch("tracks/manifest.json");
+    if (!r.ok) throw new Error(`manifest.json: HTTP ${r.status}`);
+    st.M = await r.json();
+  } catch (e) { $("status").textContent = `Could not load: ${e.message}`; $("status").className = "sub msg-err"; return; }
+  st.M.sets = {cell_lines: "cell lines", organoids: "organoids"};
+  $("geneOptions").innerHTML = Object.keys(st.M.genes).sort().map(g => `<option value="${esc(g)}">`).join("");
+  const start = readHash() || geneRegion("ERBB2");
+  if (!st.gene && !location.hash.includes("region=")) st.gene = "ERBB2";
+  $("where").value = st.gene || start;
+  drawControls();
+  $("goForm").onsubmit = e => { e.preventDefault(); go($("where").value); };
+  $("orderSeg").querySelectorAll("button").forEach(b => b.onclick = () => { st.order = b.dataset.k; drawControls(); rerender(); });
+  $("heightSeg").querySelectorAll("button").forEach(b => b.onclick = () => { st.h = +b.dataset.k; drawControls(); rerender(); });
+  $("addBtn").onclick = () => { const o = $("addPanel").classList.toggle("open"); $("addBtn").setAttribute("aria-expanded", o); $("addBtn").classList.toggle("on", o); };
+  $("customAdd").onclick = () => {
+    const url = $("customUrl").value.trim();
+    if (!/^https?:\/\//.test(url)) { $("customUrl").focus(); return; }
+    st.custom.push({type: $("customType").value, name: $("customName").value.trim(), url});
+    $("customUrl").value = $("customName").value = "";
+    drawControls(); rerender();
+  };
+  if (st.presets.size || st.custom.length) { $("addPanel").classList.add("open"); $("addBtn").classList.add("on"); }
+  render(start);
+  let lastW = $("embed").clientWidth;           // the browser sizes itself once: redraw after a real width change
+  addEventListener("resize", () => { const w = $("embed").clientWidth; if (Math.abs(w - lastW) > 40) { lastW = w; rerender(); } });
+})();
+</script>
+</body>
+</html>

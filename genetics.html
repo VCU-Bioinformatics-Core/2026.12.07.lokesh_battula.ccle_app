@@ -38,6 +38,11 @@
              font-weight: 600; cursor: pointer; }
   .primary:disabled { opacity: .5; cursor: default; }
   .iconbtn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 10px; cursor: pointer; font: inherit; }
+  .iconbtn.on { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); border-color: var(--accent);
+               color: var(--accent); font-weight: 600; }
+  .iconbtn.on::before { content: "\2713  "; }
+  .ginput:disabled { opacity: .6; }
+  a.iconbtn { color: var(--text); text-decoration: none; display: inline-block; }
   .stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 6px; }
   .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; min-width: 132px; }
   .stat b { display: block; font-size: 18px; }
@@ -93,8 +98,10 @@
       <label>Altered gene&nbsp; <input id="aGene" class="ginput" list="geneOptions" spellcheck="false" autocomplete="off"></label>
       <label>Alteration&nbsp; <select id="aKind"></select></label>
       <label>Expression of&nbsp; <input id="bGene" class="ginput" list="geneOptions" spellcheck="false" autocomplete="off"></label>
+      <button class="iconbtn" id="sync" aria-pressed="false" title="Sync: keep 'Expression of' the same gene as 'Altered gene'">Sync</button>
       <button class="primary" id="go">Compare</button>
       <button class="iconbtn" id="pairCsv">Download CSV</button>
+      <a class="iconbtn" id="genomeLink" href="genome.html" title="Open the altered gene's region in the Genome Navigator, altered models first">View in Genome Navigator</a>
       <span class="sub" id="pairMsg"></span>
     </div>
     <datalist id="geneOptions"></datalist>
@@ -204,16 +211,17 @@ const KIND = {
   cn: {label: "Copy-number ratio (continuous)", short: "CN ratio", type: "cont"},
 };
 const st = {D: null, set: "cell_lines", a: null, k: null, b: null, ticket: 0, pair: null, alt: null, altCache: {},
-            screenA: null, screenB: null};
+            screenA: null, screenB: null, sync: false};
 const S = () => st.D.sets[st.set];
 
 // ---------------------------------------------------------------- hash
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
-  return {set: h.get("set"), a: h.get("a"), k: h.get("k"), b: h.get("b")};
+  return {set: h.get("set"), a: h.get("a"), k: h.get("k"), b: h.get("b"), sync: h.get("sync") === "1"};
 }
 function writeHash() {
   const h = new URLSearchParams({set: st.set, a: st.a || "", k: st.k || "", b: st.b || ""});
+  if (st.sync) h.set("sync", "1");
   history.replaceState(null, "", "#" + h.toString().replace(/%3A/g, ":"));
 }
 
@@ -261,7 +269,19 @@ function fillKinds(recA, set) {             // options with counts for this gene
 }
 
 // ---------------------------------------------------------------- panel 1
+// Sync on: "Expression of" is locked to the altered gene. A screen row that asks for another
+// expression gene (opts.scroll) turns Sync off instead of being overridden.
+function setSync(on) {
+  st.sync = on;
+  $("sync").classList.toggle("on", on); $("sync").setAttribute("aria-pressed", on);
+  $("bGene").disabled = on;
+  if (on) $("bGene").value = $("aGene").value;
+}
 async function runPair(qa, qb, opts = {}) {
+  if (st.sync) {
+    if (opts.scroll && st.D.resolve(qb) && st.D.resolve(qb) !== st.D.resolve(qa)) setSync(false);
+    else qb = qa;
+  }
   const D = st.D, a = D.resolve(qa), b = D.resolve(qb), t = ++st.ticket;
   const bad = [[qa, a], [qb, b]].filter(([q, g]) => !g).map(([q]) => q || "(empty)");
   if (bad.length) return msg("pairMsg", `Not found: ${esc(bad.join(", "))}`, true);
@@ -276,6 +296,9 @@ async function runPair(qa, qb, opts = {}) {
   if (!st.k) { msg("pairMsg", `No mutations or copy-number data for ${esc(a)} in the ${esc(set.label)}.`, true); return; }
   msg("pairMsg", "");
   drawPair(recA, recB, set);
+  const grp = altGroups(recA, st.k, set) || [];
+  const first = set.id.filter((_, j) => grp[j] === 1);
+  $("genomeLink").href = `genome.html#set=${st.set}&gene=${encodeURIComponent(a)}` + (first.length ? `&first=${first.join(",")}` : "");
   document.querySelectorAll(".bName").forEach(el => el.textContent = b);
   document.querySelectorAll(".altName").forEach(el => el.textContent = `${a} ${kindShort(st.k)}`);
   writeHash();
@@ -601,6 +624,9 @@ function labels() {
   ["aGene", "bGene"].forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); runPair($("aGene").value, $("bGene").value); } }));
   $("aGene").addEventListener("change", () => { if (D.resolve($("aGene").value) !== st.a) runPair($("aGene").value, $("bGene").value); });
   $("aKind").onchange = go;
+  $("aGene").addEventListener("input", () => { if (st.sync) $("bGene").value = $("aGene").value; });
+  $("sync").onclick = () => { setSync(!st.sync); if (st.sync) runPair($("aGene").value, $("aGene").value); else writeHash(); };
+  if (h.sync) setSync(true);
   $("pairCsv").onclick = pairCsv;
   $("aRun").onclick = runScreenA; $("aCsv").onclick = aCsv; $("aFilter").oninput = drawScreenA;
   $("aType").querySelectorAll("button").forEach(btn => btn.onclick = () => {

@@ -18,7 +18,10 @@ Status: ✅ in the site · ⬜ planned · ❓ to discuss
 | Known cancer genes (filter) | DepMap oncogene/tumor-suppressor/hotspot flags across all DepMap models (842 genes) | ✅ | Genetic Background & Expression, panel 2 |
 | Gene fusions (RNA) | DepMap 26Q3 OmicsFusionFiltered | ⬜ | Planned: new alteration class |
 | Genome-wide signatures: ploidy, whole-genome doubling, LOH fraction, chromosomal instability, MSI | DepMap 26Q3 OmicsGlobalSignatures | ⬜ | Planned: strata / continuous covariates |
-| Copy-number segments (exact breakpoints, focal vs arm-level) | DepMap 26Q3 OmicsCNSegmentsWGS | ⬜ | Planned: Genome Navigator |
+| Gene coordinates and gene models (hg38) | NCBI RefSeq GRCh38 (MANE Select transcripts), matched to DepMap genes by Entrez ID | ✅ | Genome Navigator |
+| Copy-number segments (exact breakpoints, focal vs arm-level) | DepMap 26Q3 OmicsCNSegmentsWGS (download by hand) | ⬜ | Planned: Genome Navigator (now shows gene-level copy number) |
+| Non-coding somatic variants (promoter, UTR, intronic) | Not in the DepMap public release (protein-altering calls only); would need WGS calls from another source | ❓ | — |
+| Public epigenomic tracks: ENCODE candidate regulatory elements; MCF-7 H3K27ac, H3K4me3, ATAC-seq, ESR1, FOXA1, CTCF; phyloP conservation | ENCODE portal and UCSC, loaded live by the browser (not copied) | ✅ | Genome Navigator, "Add tracks" |
 | Large structural variants: translocations, large insertions/deletions beyond exome indels | Not in DepMap 26Q3; candidates: Sanger Cell Model Passports, CCLE 2019 (Ghandi et al.) | ❓ | Check coverage and license |
 | Germline status (e.g. BRCA1/2) | Not separated in DepMap (tumor-only calling); literature / Cell Model Passports | ❓ | — |
 | Promoter methylation (e.g. BRCA1 silencing) | CCLE 2019 RRBS | ❓ | — |
@@ -34,7 +37,9 @@ Status: ✅ in the site · ⬜ planned · ❓ to discuss
 - [x] Panel 3: one alteration vs every gene's expression (or Spearman with the copy-number ratio)
 - [ ] Fusions as an alteration class
 - [ ] Genome-wide signatures (WGD, ploidy, LOH, CIN, MSI) as groups or covariates
-- [ ] Genome Navigator: variants and expression on the genome (WashU Epigenome Browser)
+- [x] Genome Navigator (`genome.html`): mutations, RNA and copy number per model on the genome (WashU Epigenome Browser), with public epigenomic tracks and your own tracks on request
+- [ ] Genome Navigator: copy-number segments instead of gene-level values
+- [ ] Genome Navigator: epigenomic tracks from more breast models (only MCF-7 in ENCODE; other lines in GEO/Cistrome)
 
 ## Caveats
 

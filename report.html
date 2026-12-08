@@ -124,6 +124,7 @@
     <button class="iconbtn" id="prevG" title="Previous gene (←)">◀</button>
     <button class="iconbtn" id="nextG" title="Next gene (→)">▶</button>
     <button class="iconbtn" id="toCorr" title="Scatter plot and correlation of two genes">⇄ Correlate two genes</button>
+    <a class="iconbtn" id="toGenome" hidden style="color:inherit;text-decoration:none" title="Mutations, RNA and copy number around this gene, in the WashU Epigenome Browser">Genome Navigator ↗</a>
     <div class="legend" id="legend"></div>
   </div>
 </header>
@@ -382,6 +383,7 @@ function highlightHeat() {
 function ranked() {
   const s = S(), g = state.gene;
   document.getElementById("rankTitle").textContent = `${g} RNA in breast cancer ${s.label}, highest to lowest`;
+  if (M.home) document.getElementById("toGenome").href = `genome.html#set=${state.set}&gene=${encodeURIComponent(g)}`;
   if (!s.rna[g]) return empty("rank", `${esc(g)} is not in the expression data`);
   clearEmpty("rank");
   const idx = s.rna[g].map((v, i) => [v, i]).filter(x => x[0] !== null).sort((a, b) => b[0] - a[0]).map(x => x[1]);
@@ -1000,7 +1002,8 @@ function refreshCorr() {               // set changed: same two genes, other mod
   if (corr.x && corr.y) runCorr(corr.x, corr.y, true);
 }
 
-if (M.home) { const h = document.getElementById("home"); h.href = M.home; h.hidden = false; }
+if (M.home) { const h = document.getElementById("home"); h.href = M.home; h.hidden = false;
+              document.getElementById("toGenome").hidden = false; }
 readHash();
 header();
 update();

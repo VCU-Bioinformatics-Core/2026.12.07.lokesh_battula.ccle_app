@@ -20,10 +20,15 @@ The start page links to the tools:
   amplification, deletion, or the copy-number ratio itself), with Mann-Whitney and
   subtype-adjusted (van Elteren) p-values; screens of one gene against every alteration and of
   one alteration against every gene.
+- **Genome Navigator** (`genome.html`): the WashU Epigenome Browser (hg38) with every model's
+  mutations, RNA and copy number as tracks, one heatmap row per model grouped by subtype; public
+  epigenomic tracks (ENCODE, UCSC) or any track URL can be added. Built by `06_build_genome.py`
+  (files in `tracks/`, browser in `vendor/epgg/`).
 
 Links keep the view, e.g.
 `report.html#set=cell_lines&gene=EGFR&genes=MYC,EGFR,ERBB2&cx=ESR1&cy=GATA3` or
-`genetics.html#set=cell_lines&a=PIK3CA&k=hot&b=ESR1`. Older links to `index.html#...` still work.
+`genetics.html#set=cell_lines&a=PIK3CA&k=hot&b=ESR1&sync=1` or
+`genome.html#set=cell_lines&gene=ERBB2`. Older links to `index.html#...` still work.
 
 [docs/data_status.md](docs/data_status.md) lists which genetic data are in the site and which
 are planned.
@@ -39,4 +44,6 @@ are planned.
   `data/expr_genes.json` hold the values (formats in the header of the build script,
   `05_build_site.py`).
 
-Built 2026-12-08 by the VCU Bioinformatics Core. Plotting: plotly.js (MIT license).
+Built 2026-12-08 by the VCU Bioinformatics Core. Plotting: plotly.js (MIT license). Genome browser:
+WashU Epigenome Browser (Li et al., Nucleic Acids Research 2019; non-commercial license in
+`vendor/epgg/LICENSE.txt`). Gene models: NCBI RefSeq.

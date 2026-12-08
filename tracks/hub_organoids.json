@@ -1,0 +1,1157 @@
+[
+{
+"type": "refbed",
+"name": "Genes (RefSeq MANE Select)",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/genes.refbed.gz",
+"showOnHubLoad": true
+},
+{
+"type": "vcf",
+"name": "Mutations: Hotspot",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/mut_organoids_hotspot.vcf.gz",
+"showOnHubLoad": true,
+"options": {
+"highValueColor": "#c42a2b",
+"lowValueColor": "#c42a2b",
+"color": "#c42a2b",
+"rowHeight": 9,
+"maxRows": 25
+}
+},
+{
+"type": "vcf",
+"name": "Mutations: Likely loss of function",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/mut_organoids_lof.vcf.gz",
+"showOnHubLoad": true,
+"options": {
+"highValueColor": "#191919",
+"lowValueColor": "#191919",
+"color": "#191919",
+"rowHeight": 9,
+"maxRows": 25
+}
+},
+{
+"type": "vcf",
+"name": "Mutations: Other protein-altering",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/mut_organoids_other.vcf.gz",
+"showOnHubLoad": true,
+"options": {
+"highValueColor": "#8a8a8a",
+"lowValueColor": "#8a8a8a",
+"color": "#8a8a8a",
+"rowHeight": 9,
+"maxRows": 25
+}
+},
+{
+"type": "bigwig",
+"name": "HCI-011.D120 RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-003827.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "Luminal",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "IPM-BO-007L RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-003210.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "Luminal",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "IPM-BO-021 RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-003022.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "Luminal",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "IPM-BO-056 RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-002885.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "Luminal",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "IPM-BO-069 RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-003024.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "Luminal",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "IPM-BO-083R RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-003026.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "Luminal",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "IPM-BO-086 RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-003027.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "Luminal",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "IPM-BO-127 RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-003215.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "Luminal",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "IPM-BO-129 RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-003216.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "Luminal",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "LIO-030 RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-003023.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "Luminal",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "HCM-CSHL-0155-C50 RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-003360.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "HER2-amp",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "DS115T RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-003130.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "DS117T RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-003131.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "DS98T RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-003129.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "HCI-037.D325 RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-003834.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "HCI-038.D171 RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-003835.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "HCI-054.D63 RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-003839.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "HCM-CSHL-0261-C50 RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-003374.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "HCM-CSHL-0655-C50 RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-003704.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "IPM-BO-139 RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-003030.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "LIO-046R RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-002882.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "NH67T RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-003127.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "NH84T RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-002951.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "NH85TSc RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-002947.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "NH87T RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-002949.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "NH93T RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-002950.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "NH95T RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-002948.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "HCM-CSHL-0366-C50 RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-003359.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "Not annotated",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "IPM-BO-053L RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-002883.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "Not annotated",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "IPM-BO-053R RNA",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/expr/ACH-002884.bw",
+"showOnHubLoad": true,
+"options": {
+"color": "#1757ac",
+"yScale": "fixed",
+"yMin": 0,
+"yMax": 10,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "Not annotated",
+"Data": "RNA"
+}
+},
+{
+"type": "bigwig",
+"name": "HCI-011.D120 CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-003827.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "Luminal",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "IPM-BO-007L CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-003210.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "Luminal",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "IPM-BO-021 CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-003022.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "Luminal",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "IPM-BO-056 CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-002885.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "Luminal",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "IPM-BO-069 CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-003024.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "Luminal",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "IPM-BO-083R CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-003026.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "Luminal",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "IPM-BO-086 CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-003027.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "Luminal",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "IPM-BO-127 CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-003215.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "Luminal",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "IPM-BO-129 CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-003216.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "Luminal",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "LIO-030 CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-003023.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "Luminal",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "HCM-CSHL-0155-C50 CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-003360.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "HER2-amp",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "DS115T CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-003130.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "DS117T CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-003131.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "DS98T CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-003129.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "HCI-037.D325 CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-003834.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "HCI-038.D171 CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-003835.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "HCI-054.D63 CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-003839.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "HCM-CSHL-0261-C50 CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-003374.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "HCM-CSHL-0655-C50 CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-003704.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "IPM-BO-139 CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-003030.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "LIO-046R CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-002882.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "NH67T CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-003127.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "NH84T CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-002951.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "NH85TSc CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-002947.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "NH87T CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-002949.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "NH93T CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-002950.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "NH95T CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-002948.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "TNBC (other/unspecified)",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "HCM-CSHL-0366-C50 CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-003359.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "Not annotated",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "IPM-BO-053L CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-002883.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "Not annotated",
+"Data": "CN"
+}
+},
+{
+"type": "bigwig",
+"name": "IPM-BO-053R CN",
+"url": "https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/tracks/cn/ACH-002884.bw",
+"showOnHubLoad": false,
+"options": {
+"color": "#c42a2b",
+"color2": "#1757ac",
+"yScale": "fixed",
+"yMin": -2,
+"yMax": 2,
+"displayMode": "heatmap",
+"height": 10
+},
+"metadata": {
+"Subtype": "Not annotated",
+"Data": "CN"
+}
+}
+]
