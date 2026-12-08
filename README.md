@@ -1,25 +1,42 @@
 # Breast cancer models: gene expression, copy number, mutations, protein
 
-Interactive report of human breast cancer cell lines (77) and organoids (30) from
+Interactive tools for human breast cancer cell lines (77) and organoids (30) from
 DepMap 26Q3 Public (Broad Institute) and CCLE 2019 proteomics.
 
 **Open it:** https://vcu-bioinformatics-core.github.io/2026.12.07.lokesh_battula.ccle_app/
 
-- Type or paste any gene list (comma- or newline-separated) at the top of the page and press
-  **Show genes**. 20,088 genes are available; the page loads only the data it needs.
-- Switch between cell lines and organoids; pick a gene (or use the arrow keys); hover any point.
-- **Correlate two genes** (button at the top, card below the plots): scatter plot of any two
-  genes' RNA across the cell lines or organoids, with Pearson r and Spearman rho, p-values, a
-  fitted line and per-subtype values.
-- Links keep the view: `index.html#set=cell_lines&gene=EGFR&genes=MYC,EGFR,ERBB2&cx=ESR1&cy=GATA3`
-- "Data sources and methods" at the bottom of the page explains units, thresholds and subtypes.
+The start page links to the tools:
+
+- **Gene expression report** (`report.html`): type or paste any gene list (comma- or
+  newline-separated) at the top and press **Show genes**. 20,088 genes are available; the
+  page loads only the data it needs. Switch between cell lines and organoids, pick a gene (or
+  use the arrow keys), hover any point. "Data sources and methods" at the bottom explains units,
+  thresholds and subtypes.
+- **Correlate two genes** (card in the report): scatter plot of any two genes' RNA across the
+  cell lines or organoids, with Pearson r and Spearman rho, p-values, a fitted line and
+  per-subtype values.
+- **Genetic Background & Expression** (`genetics.html`): RNA of a gene in models with vs without
+  an alteration (mutation, hotspot, likely loss of function, a specific protein change,
+  amplification, deletion, or the copy-number ratio itself), with Mann-Whitney and
+  subtype-adjusted (van Elteren) p-values; screens of one gene against every alteration and of
+  one alteration against every gene.
+
+Links keep the view, e.g.
+`report.html#set=cell_lines&gene=EGFR&genes=MYC,EGFR,ERBB2&cx=ESR1&cy=GATA3` or
+`genetics.html#set=cell_lines&a=PIK3CA&k=hot&b=ESR1`. Older links to `index.html#...` still work.
+
+[docs/data_status.md](docs/data_status.md) lists which genetic data are in the site and which
+are planned.
 
 ## Data
-- DepMap DepMap 26Q3 Public: RNA (log2 TPM+1), gene copy number relative to ploidy, protein-altering
-  somatic mutations, model annotation. DepMap data are CC BY 4.0: cite DepMap
-  (https://depmap.org/portal/) and the release.
+- DepMap 26Q3 Public: RNA (log2 TPM+1), gene copy number relative to ploidy, protein-altering somatic
+  mutations with DepMap's hotspot / likely-LoF / cancer-gene flags, model annotation. DepMap
+  data are CC BY 4.0: cite DepMap (https://depmap.org/portal/) and the release.
 - CCLE 2019 mass-spectrometry proteomics (Nusinow et al., Cell 2020), via cBioPortal.
-- `data/meta.json` and `data/g*.json` hold every gene's values (format in the header of the
-  build script, `05_build_site.py`).
+- Known cancer genes (for the "known cancer genes only" filter): genes with a DepMap
+  oncogene/tumor-suppressor high-impact flag or a hotspot mutation in any DepMap model.
+- `data/meta.json`, `data/g*.json`, `data/alterations.json`, `data/expr.bin` and
+  `data/expr_genes.json` hold the values (formats in the header of the build script,
+  `05_build_site.py`).
 
 Built 2026-12-08 by the VCU Bioinformatics Core. Plotting: plotly.js (MIT license).

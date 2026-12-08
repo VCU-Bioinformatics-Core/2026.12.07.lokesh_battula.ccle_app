@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genetic Background &amp; Expression · breast cancer models</title>
+<style>
+  :root { --surface: #ffffff; --page: #f6f7f9; --text: #191919; --text2: #666666; --line: #e3e5e8;
+          --accent: #2370cd; --chip: #eef3fb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text);
+         font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header { background: var(--surface); border-bottom: 1px solid var(--line); padding: 14px 28px 12px;
+           position: sticky; top: 0; z-index: 10; }
+  .home { font-size: 13px; color: var(--accent); text-decoration: none; }
+  h1 { font-size: 20px; margin: 2px 0 2px; }
+  .sub { color: var(--text2); font-size: 13px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 10px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; background: var(--surface); padding: 7px 14px; font: inherit; cursor: pointer; color: var(--text2); }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: var(--accent); color: #fff; }
+  .seg.small button { padding: 4px 10px; font-size: 12.5px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--text2); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  main { max-width: 1440px; margin: 0 auto; padding: 18px 28px 60px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 10px;
+          margin-bottom: 16px; scroll-margin-top: 120px; }
+  .card h2 { font-size: 15px; margin: 0 0 2px; }
+  .card .hint { color: var(--text2); font-size: 12.5px; margin-bottom: 6px; max-width: 1100px; }
+  .lrow { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin: 8px 0; }
+  .ginput { font: inherit; font-weight: 600; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; width: 130px; }
+  select { font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); }
+  #aKind { min-width: 300px; font-weight: 600; }
+  input[type=search] { font: inherit; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; }
+  .primary { border: 0; background: var(--accent); color: #fff; border-radius: 8px; padding: 7px 14px; font: inherit;
+             font-weight: 600; cursor: pointer; }
+  .primary:disabled { opacity: .5; cursor: default; }
+  .iconbtn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 10px; cursor: pointer; font: inherit; }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 6px; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; min-width: 132px; }
+  .stat b { display: block; font-size: 18px; }
+  .stat span { color: var(--text2); font-size: 12px; }
+  .stat.key { border-color: var(--accent); }
+  sup { font-size: 70%; }
+  .pairgrid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+  @media (max-width: 1000px) { .pairgrid { grid-template-columns: 1fr; } }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { position: sticky; top: 0; background: var(--surface); white-space: nowrap; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.clickable { cursor: pointer; }
+  tr.clickable:hover { background: var(--chip); }
+  .tablewrap { max-height: 460px; overflow: auto; border-top: 1px solid var(--line); }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; color: #191919; }
+  .tag { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 11px; background: var(--chip); color: #1757ac; margin-left: 4px; }
+  .tag.cn { background: #fdecec; color: #a3201a; }
+  .msg-err { color: #b3261e; }
+  .empty { color: var(--text2); padding: 40px 0; text-align: center; }
+  .up { color: #c42a2b; } .down { color: #1757ac; }
+  details.methods summary { cursor: pointer; font-weight: 600; }
+  details.methods div { font-size: 13px; max-width: 1100px; }
+  details.methods li { margin: 3px 0; }
+  code { font-size: 12px; background: var(--page); padding: 1px 5px; border-radius: 4px; }
+  footer { color: var(--text2); font-size: 12px; text-align: center; margin-top: 24px; }
+  .note { background: #fff8e6; border: 1px solid #f2d59b; border-radius: 10px; padding: 7px 12px; font-size: 12.5px; margin: 6px 0; }
+</style>
+<script src="plotly-3.4.0.min.js"></script>
+<script src="common.js"></script>
+</head>
+<body>
+<header>
+  <a class="home" href="index.html">← All tools</a>
+  <h1>Genetic Background &amp; Expression</h1>
+  <div class="sub">Does a mutation or copy-number change go with higher or lower expression? Breast cancer
+    <span class="lbl">cell lines</span> from DepMap 26Q3 Public.</div>
+  <div class="controls">
+    <div class="seg" id="setTabs"></div>
+    <div class="legend" id="legend"></div>
+    <span class="sub" id="loadMsg">Loading data …</span>
+  </div>
+</header>
+<main>
+  <div class="card" id="pairCard">
+    <h2>1 · Expression in altered vs wild-type models</h2>
+    <div class="hint">Pick the gene whose alteration defines the groups, the kind of alteration, and the gene whose RNA
+      to compare. Mann–Whitney p compares the two groups over all <span class="lbl">cell lines</span>; the
+      <b>subtype-adjusted</b> p (van Elteren test) compares them within each subtype, so it is not driven by an
+      alteration simply being more common in one subtype. Models without copy-number data for the gene are left out of
+      copy-number groups.</div>
+    <div class="lrow">
+      <label>Altered gene&nbsp; <input id="aGene" class="ginput" list="geneOptions" spellcheck="false" autocomplete="off"></label>
+      <label>Alteration&nbsp; <select id="aKind"></select></label>
+      <label>Expression of&nbsp; <input id="bGene" class="ginput" list="geneOptions" spellcheck="false" autocomplete="off"></label>
+      <button class="primary" id="go">Compare</button>
+      <button class="iconbtn" id="pairCsv">Download CSV</button>
+      <span class="sub" id="pairMsg"></span>
+    </div>
+    <datalist id="geneOptions"></datalist>
+    <div class="stats" id="pStats"></div>
+    <div class="pairgrid">
+      <div id="pPlot"></div>
+      <div><table id="pTbl"></table></div>
+    </div>
+    <details style="margin-top:8px"><summary class="sub" style="cursor:pointer">Altered models and their variants</summary>
+      <div class="tablewrap"><table id="pList"></table></div></details>
+  </div>
+
+  <div class="card" id="screenA">
+    <h2>2 · Which alterations go with expression of <span class="bName">the gene</span>?</h2>
+    <div class="hint">Tests every mutation class and copy-number call found in at least <span id="minAltTxt">3</span>
+      <span class="lbl">cell lines</span> against the RNA of the gene chosen above. Genes amplified or deleted in exactly the
+      same models (one amplicon) are tested once and shown together. With few models, most single results are not
+      significant after correction (FDR): treat this as a way to find candidates, then look at each in panel 1.</div>
+    <div class="lrow">
+      <div class="seg small" id="aType"><button data-k="all" class="on">All</button><button data-k="mut">Mutations</button><button data-k="cn">Copy number</button></div>
+      <label><input type="checkbox" id="aDrivers" checked> Known cancer genes only</label>
+      <label>At least&nbsp;<select id="aMin"><option>3</option><option>5</option><option>10</option></select>&nbsp;altered</label>
+      <button class="primary" id="aRun">Screen alterations</button>
+      <span class="sub" id="aMsg"></span>
+    </div>
+    <div class="pairgrid">
+      <div id="aVol"></div>
+      <div>
+        <div class="lrow" style="margin-top:0"><input type="search" id="aFilter" placeholder="Filter, e.g. PIK3CA or amp">
+          <button class="iconbtn" id="aCsv">Download CSV</button></div>
+        <div class="tablewrap"><table id="aTbl"></table></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="screenB">
+    <h2>3 · Which genes change with <span class="altName">the alteration</span>?</h2>
+    <div class="hint">Compares the RNA of every gene between the altered and wild-type models of panel 1 (for the
+      copy-number ratio: Spearman correlation with every gene's RNA). Downloads all expression values once (about
+      4 MB).</div>
+    <div class="lrow">
+      <label><input type="checkbox" id="bExpressed" checked> Expressed genes only (log2(TPM+1) ≥ 1 in at least 3 models)</label>
+      <button class="primary" id="bRun">Screen all genes</button>
+      <span class="sub" id="bMsg"></span>
+    </div>
+    <div class="pairgrid">
+      <div id="bVol"></div>
+      <div>
+        <div class="lrow" style="margin-top:0"><input type="search" id="bFilter" placeholder="Filter genes">
+          <button class="iconbtn" id="bCsv">Download CSV</button></div>
+        <div class="tablewrap"><table id="bTbl"></table></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <details class="methods"><summary>Data and methods</summary><div>
+      <ul>
+        <li><b>Mutations</b>: DepMap DepMap 26Q3 Public OmicsSomaticMutations (Mutect2, hg38), protein-altering only (VEP impact
+          HIGH or MODERATE: missense, nonsense, frameshift and in-frame insertions/deletions, splice site, start/stop
+          lost). <i>Hotspot</i>: DepMap flag (OncoKB hotspot, COSMIC tier 1, TERT promoter). <i>Likely loss of
+          function</i>: DepMap <code>LikelyLoF</code>. <i>High impact in a known cancer gene</i>: DepMap
+          oncogene/tumor-suppressor high-impact flags. Wild-type = no protein-altering mutation in the gene. Calls are
+          tumor-only, so some germline variants (e.g. BRCA1/2) may be included.</li>
+        <li><b>Copy number</b>: DepMap gene-level copy number relative to the model's ploidy (WGS; exome for models without
+          WGS). Calls: deep deletion &lt; 0.3, loss &lt; 0.7, gain ≥ 1.3, amplification ≥ 2.</li>
+        <li><b>Expression</b>: RNA log2(TPM+1).</li>
+        <li><b>Statistics</b>: Mann–Whitney U, two-sided (exact for small groups without ties, otherwise normal
+          approximation with tie and continuity correction; as <code>scipy.stats.mannwhitneyu</code>). Hodges–Lehmann shift
+          = median of all altered − wild-type differences. Subtype-adjusted p: van Elteren test (rank-sum stratified by
+          subtype, weights 1/(n+1)). FDR: Benjamini–Hochberg over the alterations (panel 2) or genes (panel 3) tested.
+          Copy-number ratio: Pearson r and Spearman ρ with t-test p-values.</li>
+        <li><b>Known cancer genes</b> (filter in panel 2): genes with a DepMap oncogene or tumor-suppressor high-impact
+          flag, or a hotspot, in any DepMap model.</li>
+        <li><b>Not yet included</b>: gene fusions, large structural variants, methylation, germline status. See
+          <a href="https://github.com/VCU-Bioinformatics-Core/2026.12.07.lokesh_battula.ccle_app/blob/main/docs/data_status.md">data status</a>.</li>
+      </ul>
+    </div></details>
+  </div>
+  <footer>Data: DepMap DepMap 26Q3 Public (CC BY 4.0). Built 2026-12-08 by the VCU Bioinformatics Core. Plotting: plotly.js (MIT).</footer>
+</main>
+
+<script>
+"use strict";
+const {esc, fmt, fmtPh, rgba} = CG;
+const CFG = {displaylogo: false, responsive: true, modeBarButtonsToRemove: ["select2d", "lasso2d", "autoScale2d"],
+             toImageButtonOptions: {format: "svg", scale: 1}};
+const FONT = {family: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif', size: 12, color: "#191919"};
+const BASE = {font: FONT, paper_bgcolor: "#fff", plot_bgcolor: "#fff", hoverlabel: {font: {size: 12}},
+              xaxis: {gridcolor: "#e6e6e6", zeroline: false, automargin: true}, yaxis: {gridcolor: "#e6e6e6", zeroline: false, automargin: true}};
+const L = o => Object.assign({}, BASE, o, {xaxis: Object.assign({}, BASE.xaxis, o.xaxis || {}), yaxis: Object.assign({}, BASE.yaxis, o.yaxis || {})});
+const $ = id => document.getElementById(id);
+function empty(div, msg) { Plotly.purge(div); $(div).innerHTML = `<div class="empty">${msg}</div>`; }
+function clearEmpty(div) { const el = $(div); if (el.querySelector(".empty")) el.innerHTML = ""; }
+function msg(id, html, err) { $(id).innerHTML = html; $(id).className = err ? "sub msg-err" : "sub"; }
+
+const KIND = {
+  mut: {label: "Protein-altering mutation", short: "mutation", type: "mut"},
+  hot: {label: "Hotspot mutation", short: "hotspot", type: "mut"},
+  lof: {label: "Likely loss-of-function mutation", short: "LoF", type: "mut"},
+  drv: {label: "High-impact mutation (known cancer gene)", short: "high-impact", type: "mut"},
+  amp: {label: "Amplification (CN ≥ 2)", short: "amp", type: "cn"},
+  gain: {label: "Gain or amplification (CN ≥ 1.3)", short: "gain/amp", type: "cn"},
+  del: {label: "Deep deletion (CN < 0.3)", short: "deep del", type: "cn"},
+  loss: {label: "Loss or deep deletion (CN < 0.7)", short: "loss/del", type: "cn"},
+  lofdel: {label: "LoF mutation or deep deletion", short: "LoF/del", type: "both"},
+  cn: {label: "Copy-number ratio (continuous)", short: "CN ratio", type: "cont"},
+};
+const st = {D: null, set: "cell_lines", a: null, k: null, b: null, ticket: 0, pair: null, alt: null, altCache: {},
+            screenA: null, screenB: null};
+const S = () => st.D.sets[st.set];
+
+// ---------------------------------------------------------------- hash
+function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  return {set: h.get("set"), a: h.get("a"), k: h.get("k"), b: h.get("b")};
+}
+function writeHash() {
+  const h = new URLSearchParams({set: st.set, a: st.a || "", k: st.k || "", b: st.b || ""});
+  history.replaceState(null, "", "#" + h.toString().replace(/%3A/g, ":"));
+}
+
+// ---------------------------------------------------------------- alteration groups
+// kinds: mut, hot, lof, drv, amp, gain, del, loss, lofdel, cn, or "v:<protein change>"
+function altGroups(recA, k, set) {          // per model of the set: 1 altered, 0 wild-type, null unknown
+  const mk = CG.pick(recA.mk, set), c = CG.pick(recA.c, set), m = CG.pick(recA.m, set);
+  const bit = b => set.idx.map((_, j) => mk && mk[j] !== null && (mk[j] & b) ? 1 : 0);
+  const cnT = f => set.idx.map((_, j) => !c || c[j] === null ? null : f(c[j]) ? 1 : 0);
+  if (k.startsWith("v:")) { const v = k.slice(2);
+    return set.idx.map((_, j) => m && m[j] && CG.variants(m[j]).some(x => x.label === v) ? 1 : 0); }
+  switch (k) {
+    case "mut": return bit(CG.MK.any); case "hot": return bit(CG.MK.hot);
+    case "lof": return bit(CG.MK.lof); case "drv": return bit(CG.MK.drv);
+    case "amp": return cnT(x => x >= 2); case "gain": return cnT(x => x >= 1.3);
+    case "del": return cnT(x => x < 0.3); case "loss": return cnT(x => x < 0.7);
+    case "lofdel": { const l = bit(CG.MK.lof), d = cnT(x => x < 0.3);
+      return l.map((v, j) => v ? 1 : d[j]); }
+  }
+  return null;
+}
+const varName = v => v.replace(/^ENS[TG]\d+(\.\d+)?:/, "");      // c. changes are listed with their transcript
+function kindLabel(k) { return k.startsWith("v:") ? `${varName(k.slice(2))}` : KIND[k] ? KIND[k].label : k; }
+function kindShort(k) { return k.startsWith("v:") ? varName(k.slice(2)) : KIND[k] ? KIND[k].short : k; }
+
+function fillKinds(recA, set) {             // options with counts for this gene and set
+  const opts = [];
+  const count = k => { const g = altGroups(recA, k, set); return g ? g.filter(v => v === 1).length : 0; };
+  const add = (k, n) => opts.push([k, n]);
+  for (const k of ["mut", "hot", "lof", "drv"]) add(k, recA.mk ? count(k) : 0);
+  const m = CG.pick(recA.m, set), vc = new Map();
+  (m || []).forEach(s => new Set(CG.variants(s).map(x => x.label)).forEach(l => vc.set(l, (vc.get(l) || 0) + 1)));
+  const vars = [...vc].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])).slice(0, 40);
+  for (const k of ["amp", "gain", "del", "loss", "lofdel"]) add(k, recA.c ? count(k) : 0);
+  const hasC = recA.c && CG.pick(recA.c, set).some(v => v !== null);
+  const sel = $("aKind"), cur = st.k;
+  const o = ([k, n]) => `<option value="${esc(k)}"${n ? "" : " disabled"}>${esc(kindLabel(k))} · n = ${n}</option>`;
+  sel.innerHTML = `<optgroup label="Mutations">${opts.slice(0, 4).map(o).join("")}</optgroup>` +
+    (vars.length ? `<optgroup label="Specific changes">${vars.map(([l, n]) => o(["v:" + l, n])).join("")}</optgroup>` : "") +
+    `<optgroup label="Copy number">${opts.slice(4).map(o).join("")}` +
+    `<option value="cn"${hasC ? "" : " disabled"}>${esc(KIND.cn.label)}</option></optgroup>`;
+  const ok = [...sel.options].filter(x => !x.disabled).map(x => x.value);
+  st.k = ok.includes(cur) ? cur : ["hot", "mut", "lof", "amp", "del", "cn"].find(k => ok.includes(k)) || ok[0] || null;
+  if (st.k) sel.value = st.k;
+}
+
+// ---------------------------------------------------------------- panel 1
+async function runPair(qa, qb, opts = {}) {
+  const D = st.D, a = D.resolve(qa), b = D.resolve(qb), t = ++st.ticket;
+  const bad = [[qa, a], [qb, b]].filter(([q, g]) => !g).map(([q]) => q || "(empty)");
+  if (bad.length) return msg("pairMsg", `Not found: ${esc(bad.join(", "))}`, true);
+  msg("pairMsg", "Loading …");
+  try { await D.ensure([a, b]); } catch (e) { return msg("pairMsg", `Could not load the data (${esc(e.message)}).`, true); }
+  if (t !== st.ticket) return;
+  const recA = D.rec(a), recB = D.rec(b), set = S();
+  if (!recB.r) return msg("pairMsg", `No expression data for ${esc(b)}.`, true);
+  st.a = a; st.b = b; if (opts.k) st.k = opts.k;
+  $("aGene").value = a; $("bGene").value = b;
+  fillKinds(recA, set);
+  if (!st.k) { msg("pairMsg", `No mutations or copy-number data for ${esc(a)} in the ${esc(set.label)}.`, true); return; }
+  msg("pairMsg", "");
+  drawPair(recA, recB, set);
+  document.querySelectorAll(".bName").forEach(el => el.textContent = b);
+  document.querySelectorAll(".altName").forEach(el => el.textContent = `${a} ${kindShort(st.k)}`);
+  writeHash();
+  if (st.screenA && st.screenA.b !== b) markStale("aMsg", `Run again for ${b}.`);
+  if (st.screenB && (st.screenB.a !== a || st.screenB.k !== st.k)) markStale("bMsg", `Run again for ${a} ${kindShort(st.k)}.`);
+  if (opts.scroll) $("pairCard").scrollIntoView({behavior: "smooth"});
+}
+function markStale(id, text) { msg(id, `<span class="msg-err">${esc(text)}</span>`); }
+
+function statBox(v, l, key) { return `<div class="stat${key ? " key" : ""}"><b>${v}</b><span>${l}</span></div>`; }
+const dirWord = d => d === null ? "" : d > 0 ? '<span class="up">higher when altered</span>' : d < 0 ? '<span class="down">lower when altered</span>' : "no difference";
+
+function jitter(i) { const x = Math.sin(i * 12.9898) * 43758.5453; return (x - Math.floor(x) - 0.5) * 0.36; }
+
+function drawPair(recA, recB, set) {
+  const a = st.a, b = st.b, k = st.k, vb = CG.pick(recB.r, set), M = st.D.meta;
+  const mm = CG.pick(recA.m, set), cc = CG.pick(recA.c, set);
+  const info = j => { const parts = []; if (mm && mm[j]) parts.push(mm[j]);
+    if (cc && cc[j] !== null) parts.push(`CN ${fmt(cc[j])} (${CG.cnCall(cc[j])})`); return parts.join("<br>") || "no mutation"; };
+  if (k === "cn") return drawCont(recA, vb, set, info);
+  const grp = altGroups(recA, k, set);
+  const idx = set.idx.map((_, j) => j).filter(j => vb[j] !== null && grp[j] !== null);
+  const alt = idx.filter(j => grp[j] === 1), wt = idx.filter(j => grp[j] === 0);
+  const X = alt.map(j => vb[j]), Y = wt.map(j => vb[j]);
+  const mw = CG.mannWhitney(X, Y), hl = CG.hodgesLehmann(X, Y), ma = CG.median(X), mw0 = CG.median(Y);
+  const d = ma !== null && mw0 !== null ? ma - mw0 : null;
+  const subtypes = M.subtypeOrder.filter(t => idx.some(j => set.subtype[j] === t));
+  const strata = subtypes.map(t => ({t, x: alt.filter(j => set.subtype[j] === t).map(j => vb[j]),
+                                         y: wt.filter(j => set.subtype[j] === t).map(j => vb[j])}));
+  const ve = CG.vanElteren(strata);
+  st.pair = {a, b, k, set: set.key, grp, vb, info, mw, ve, d, hl, cont: false};
+  const lab = kindLabel(k);
+  $("pStats").innerHTML =
+    statBox(`${alt.length} / ${wt.length}`, `${esc(set.label)} altered / wild-type`) +
+    statBox(`${fmt(ma)} / ${fmt(mw0)}`, `median ${esc(b)} RNA, altered / WT`) +
+    statBox(d === null ? "–" : (d > 0 ? "+" : "") + fmt(d), `difference of medians (log2) · ${dirWord(d)}`) +
+    statBox(hl === null ? "–" : (hl > 0 ? "+" : "") + fmt(hl), "Hodges–Lehmann shift (log2)") +
+    statBox(fmtPh(mw.p), "Mann–Whitney p", true) +
+    statBox(fmtPh(ve.p), `subtype-adjusted p (${ve.strata} subtype${ve.strata === 1 ? "" : "s"} with both groups)`, true);
+  if (!alt.length || !wt.length) {
+    $("pTbl").innerHTML = ""; $("pList").innerHTML = "";
+    return empty("pPlot", `No ${alt.length ? "wild-type" : "altered"} ${esc(set.label)} with ${esc(b)} RNA for this alteration.`);
+  }
+  clearEmpty("pPlot");
+  const xl = [`Wild-type (n = ${wt.length})`, `${a} ${kindShort(k)} (n = ${alt.length})`];
+  const traces = [0, 1].map(g => ({type: "box", x: (g ? alt : wt).map(() => g), y: (g ? X : Y), name: xl[g], width: 0.55,
+    boxpoints: false, fillcolor: "rgba(0,0,0,0)", line: {color: "#8a8a8a", width: 1.2}, hoverinfo: "skip", showlegend: false}));
+  const hov = `<b>%{customdata[0]}</b> · %{customdata[1]}<br>${esc(b)} RNA: %{y:.2f}<br>${esc(a)}: %{customdata[2]}<extra></extra>`;
+  for (const t of subtypes) {
+    const jj = idx.filter(j => set.subtype[j] === t);
+    if (!jj.length) continue;
+    traces.push({type: "scatter", mode: "markers", name: t, x: jj.map(j => grp[j] + jitter(j)), y: jj.map(j => vb[j]),
+      customdata: jj.map(j => [set.name[j], t, info(j)]), hovertemplate: hov,
+      marker: {color: M.colors[t], symbol: M.symbols[t], size: 9, line: {color: "#fff", width: 1}}});
+  }
+  Plotly.react("pPlot", traces, L({height: 460, margin: {l: 60, r: 10, t: 40, b: 50},
+    legend: {orientation: "h", x: 0, y: 1.02, yanchor: "bottom", font: {size: 11}},
+    xaxis: {tickvals: [0, 1], ticktext: xl, range: [-0.6, 1.6], gridcolor: "rgba(0,0,0,0)"},
+    yaxis: {title: {text: `${b} RNA log2(TPM+1)`}},
+    annotations: [{xref: "paper", yref: "paper", x: .01, y: .99, xanchor: "left", yanchor: "top", showarrow: false, align: "left",
+      bgcolor: "rgba(255,255,255,.85)", font: {size: 12},
+      text: `Mann–Whitney p = ${fmtPh(mw.p)}<br>subtype-adjusted p = ${fmtPh(ve.p)}`}]}), CFG);
+  // per subtype
+  const row = (name, x, y, bold) => {
+    const n1 = x.length, n2 = y.length, ok = n1 >= 3 && n2 >= 3, dd = n1 && n2 ? CG.median(x) - CG.median(y) : null;
+    return `<tr${bold ? ' style="font-weight:600"' : ""}><td>${name}</td><td class="num">${n1}</td><td class="num">${n2}</td>` +
+      `<td class="num">${n1 ? fmt(CG.median(x)) : "–"}</td><td class="num">${n2 ? fmt(CG.median(y)) : "–"}</td>` +
+      `<td class="num ${dd > 0 ? "up" : dd < 0 ? "down" : ""}">${dd === null ? "–" : (dd > 0 ? "+" : "") + fmt(dd)}</td>` +
+      (ok ? `<td class="num">${fmtPh(CG.mannWhitney(x, y).p)}</td>` : `<td class="sub">n &lt; 3</td>`) + "</tr>";
+  };
+  $("pTbl").innerHTML = `<thead><tr><th>Subtype</th><th>n alt.</th><th>n WT</th><th>median alt.</th><th>median WT</th><th>Δ</th><th>p</th></tr></thead><tbody>` +
+    row(`All ${esc(set.label)}`, X, Y, true) +
+    strata.map(s => row(`<span class="pill" style="background:${rgba(M.colors[s.t], .3)}">${esc(s.t)}</span>`, s.x, s.y)).join("") +
+    `</tbody>` + `<caption style="caption-side:bottom;text-align:left" class="sub">Within-subtype p shown when both groups have ≥ 3 models.
+      ${esc(lab)} in ${esc(a)}; RNA of ${esc(b)}.</caption>`;
+  pairList(set, alt.concat(wt), grp, vb, info);
+}
+
+function drawCont(recA, vb, set, info) {
+  const a = st.a, b = st.b, M = st.D.meta, c = CG.pick(recA.c, set);
+  const idx = set.idx.map((_, j) => j).filter(j => vb[j] !== null && c[j] !== null);
+  const s = CG.corr(idx.map(j => c[j]), idx.map(j => vb[j]));
+  st.pair = {a, b, k: "cn", set: set.key, vb, c, info, cont: true, s};
+  $("pStats").innerHTML = statBox(s.n, `${esc(set.label)} with data`) +
+    statBox(fmt(s.r), `Pearson r · p = ${fmtPh(s.pr)}`, true) + statBox(fmt(s.rho), `Spearman ρ · p = ${fmtPh(s.prho)}`, true);
+  if (s.n < 3) { $("pTbl").innerHTML = ""; return empty("pPlot", "Fewer than 3 models with data."); }
+  clearEmpty("pPlot");
+  const hov = `<b>%{customdata[0]}</b> · %{customdata[1]}<br>${esc(a)} CN: %{x:.2f}<br>${esc(b)} RNA: %{y:.2f}<br>%{customdata[2]}<extra></extra>`;
+  const subtypes = M.subtypeOrder.filter(t => idx.some(j => set.subtype[j] === t));
+  const traces = subtypes.map(t => { const jj = idx.filter(j => set.subtype[j] === t);
+    return {type: "scatter", mode: "markers", name: t, x: jj.map(j => c[j]), y: jj.map(j => vb[j]),
+      customdata: jj.map(j => [set.name[j], t, (info(j) || "").split("<br>")[0]]), hovertemplate: hov,
+      marker: {color: M.colors[t], symbol: M.symbols[t], size: 9, line: {color: "#fff", width: 1}}}; });
+  const shapes = [[0.3, "#1757ac"], [2, "#c42a2b"]].map(([x, col]) => ({type: "line", xref: "x", yref: "paper", x0: x, x1: x, y0: 0, y1: 1,
+    line: {color: col, width: 1, dash: "dot"}}));
+  Plotly.react("pPlot", traces, L({height: 460, margin: {l: 60, r: 10, t: 40, b: 55}, shapes,
+    legend: {orientation: "h", x: 0, y: 1.02, yanchor: "bottom", font: {size: 11}},
+    xaxis: {title: {text: `${a} copy number (relative to ploidy; dotted: deep deletion 0.3, amplification 2)`}},
+    yaxis: {title: {text: `${b} RNA log2(TPM+1)`}}}), CFG);
+  const rows = subtypes.map(t => { const jj = idx.filter(j => set.subtype[j] === t);
+    return [t, CG.corr(jj.map(j => c[j]), jj.map(j => vb[j]))]; });
+  $("pTbl").innerHTML = "<thead><tr><th>Subtype</th><th>n</th><th>Pearson r</th><th>p</th><th>Spearman ρ</th><th>p</th></tr></thead><tbody>" +
+    [["All", s], ...rows].map(([t, x]) => `<tr${t === "All" ? ' style="font-weight:600"' : ""}><td>${t === "All" ? `All ${esc(set.label)}` :
+      `<span class="pill" style="background:${rgba(M.colors[t], .3)}">${esc(t)}</span>`}</td><td class="num">${x.n}</td>` +
+      (x.n >= 5 ? `<td class="num">${fmt(x.r)}</td><td class="num">${fmtPh(x.pr)}</td><td class="num">${fmt(x.rho)}</td><td class="num">${fmtPh(x.prho)}</td>`
+                : `<td colspan="4" class="sub">n &lt; 5</td>`) + "</tr>").join("") + "</tbody>";
+  pairList(set, idx, null, vb, info);
+}
+
+function pairList(set, order, grp, vb, info) {
+  const M = st.D.meta;
+  const rows = order.filter(j => !grp || grp[j] === 1);
+  $("pList").innerHTML = `<thead><tr><th>${esc(set.col)}</th><th>Subtype</th><th>${esc(st.a)}</th><th>${esc(st.b)} RNA</th></tr></thead><tbody>` +
+    rows.sort((x, y) => vb[y] - vb[x]).map(j => `<tr><td>${esc(set.name[j])}</td><td><span class="pill" style="background:${rgba(M.colors[set.subtype[j]] || "#ccc", .3)}">${esc(set.subtype[j])}</span></td>` +
+      `<td>${info(j)}</td><td class="num">${fmt(vb[j])}</td></tr>`).join("") + "</tbody>";
+}
+
+function pairCsv() {
+  const p = st.pair; if (!p) return; const set = S(), q = CG.csvCell;
+  const head = [set.col, "DepMap ID", "Subtype", `${p.a} ${p.cont ? "copy number" : kindShort(p.k) + " (1 = altered)"}`,
+                `${p.a} mutations / CN`, `${p.b} log2(TPM+1)`];
+  const lines = [head.map(q).join(",")].concat(set.idx.map((_, j) => [set.name[j], set.id[j], set.subtype[j],
+    p.cont ? p.c[j] : p.grp[j], p.info(j).replace(/<br>/g, " | "), p.vb[j]].map(q).join(",")));
+  CG.download(`${p.a}_${p.k.replace(/[^\w.-]+/g, "_")}_vs_${p.b}_RNA_${set.key}.csv`, lines);
+}
+
+// ---------------------------------------------------------------- panel 2: one gene vs all alterations
+async function altFeatures(set) {          // decoded features for this set, CN features grouped by identical pattern
+  if (st.altCache[set.key]) return st.altCache[set.key];
+  if (!st.alt) st.alt = await st.D.alterations();
+  const n = st.D.meta.models.id.length, cg = st.alt.cancerGenes, groups = new Map(), out = [];
+  for (const [g, kind, b64, u64] of st.alt.features) {
+    const bits = CG.bits(b64, n), unk = u64 ? CG.bits(u64, n) : null;
+    const v = set.idx.map(i => unk && unk[i] ? null : bits[i]);
+    const nAlt = v.reduce((s, x) => s + (x === 1), 0);
+    if (nAlt < 3) continue;
+    if (kind === "amp" || kind === "del") {
+      const key = kind + ":" + v.join("");
+      if (groups.has(key)) { groups.get(key).genes.push(g); continue; }
+      const f = {kind, genes: [g], v, nAlt}; groups.set(key, f); out.push(f);
+    } else out.push({kind, genes: [g], v, nAlt});
+  }
+  for (const f of out) {
+    const known = f.genes.filter(g => cg[g]);
+    f.known = known.length > 0;
+    f.lead = known[0] || f.genes[0];
+    f.cg = cg[f.lead] || "";
+  }
+  return (st.altCache[set.key] = out);
+}
+const CGLAB = {O: "oncogene", T: "tumor suppressor", OT: "oncogene / tumor suppressor", H: "hotspot gene"};
+
+async function runScreenA() {
+  const b = st.b, set = S(); if (!b) return;
+  msg("aMsg", "Loading alterations …"); $("aRun").disabled = true;
+  try {
+    await st.D.ensure([b]);
+    const feats = await altFeatures(set), vb = CG.pick(st.D.rec(b).r, set);
+    if (!vb) throw new Error(`no expression data for ${b}`);
+    const type = document.querySelector("#aType .on").dataset.k, drivers = $("aDrivers").checked, minN = +$("aMin").value;
+    const rows = [];
+    for (const f of feats) {
+      if (type !== "all" && (type === "cn") !== (f.kind === "amp" || f.kind === "del")) continue;
+      if (drivers && !f.known) continue;
+      const x = [], y = [], sx = {}, sy = {};
+      f.v.forEach((g, j) => { if (g === null || vb[j] === null) return; const t = set.subtype[j];
+        if (g) { x.push(vb[j]); (sx[t] = sx[t] || []).push(vb[j]); } else { y.push(vb[j]); (sy[t] = sy[t] || []).push(vb[j]); } });
+      if (x.length < minN || y.length < 3) continue;
+      const mw = CG.mannWhitney(x, y);
+      const ve = CG.vanElteren(Object.keys(sx).map(t => ({x: sx[t], y: sy[t] || []})));
+      rows.push({f, n1: x.length, n2: y.length, ma: CG.median(x), mw: CG.median(y), p: mw.p, pa: ve.p});
+    }
+    const q = CG.bh(rows.map(r => r.p)); rows.forEach((r, i) => { r.q = q[i]; r.d = r.ma - r.mw; });
+    rows.sort((x, y) => x.p - y.p || Math.abs(y.d) - Math.abs(x.d));
+    st.screenA = {b, set: set.key, rows};
+    const sig = rows.filter(r => r.q < 0.1).length;
+    msg("aMsg", `${rows.length.toLocaleString()} alterations tested against ${esc(b)} RNA in the ${esc(set.label)}; ${sig} with FDR &lt; 0.1.`);
+    drawScreenA();
+  } catch (e) { msg("aMsg", `Could not run the screen (${esc(e.message)}).`, true); }
+  finally { $("aRun").disabled = false; }
+}
+function featLabel(f) {
+  const kl = {mut: "mutation", hot: "hotspot", lof: "LoF", amp: "amplification", del: "deep deletion"}[f.kind];
+  const more = f.genes.length > 1 ? ` (+${f.genes.length - 1} co-${f.kind === "amp" ? "amplified" : "deleted"})` : "";
+  return `${f.lead} ${kl}${more}`;
+}
+function featKind(f) { return {mut: "mut", hot: "hot", lof: "lof", amp: "amp", del: "del"}[f.kind]; }
+function drawScreenA() {
+  const S2 = st.screenA; if (!S2) return;
+  const filt = $("aFilter").value.trim().toLowerCase();
+  const rows = S2.rows.filter(r => !filt || featLabel(r.f).toLowerCase().includes(filt) || r.f.genes.some(g => g.toLowerCase() === filt));
+  volcano("aVol", S2.rows, r => featLabel(r.f), r => r.f.kind === "amp" || r.f.kind === "del" ? "#c42a2b" : "#2370cd",
+          `Δ median ${S2.b} RNA (altered − WT, log2)`, (r) => openFeature(r.f));
+  $("aTbl").innerHTML = `<thead><tr><th>Alteration</th><th>n alt.</th><th>Δ</th><th>p</th><th>FDR</th><th>p adj. subtype</th></tr></thead><tbody>` +
+    rows.slice(0, 300).map((r, i) => `<tr class="clickable" data-i="${S2.rows.indexOf(r)}" title="${esc(r.f.genes.join(", "))}">` +
+      `<td>${esc(featLabel(r.f))}${r.f.cg ? `<span class="tag" title="${esc(CGLAB[r.f.cg] || "")}">${esc(r.f.cg)}</span>` : ""}` +
+      `${r.f.kind === "amp" || r.f.kind === "del" ? '<span class="tag cn">CN</span>' : ""}</td>` +
+      `<td class="num">${r.n1}</td><td class="num ${r.d > 0 ? "up" : r.d < 0 ? "down" : ""}">${(r.d > 0 ? "+" : "") + fmt(r.d)}</td>` +
+      `<td class="num">${fmtPh(r.p)}</td><td class="num">${fmtPh(r.q)}</td><td class="num">${fmtPh(r.pa)}</td></tr>`).join("") +
+    `</tbody>` + (rows.length > 300 ? `<caption style="caption-side:bottom" class="sub">Top 300 of ${rows.length} shown; filter or download the CSV for all.</caption>` : "");
+  $("aTbl").querySelectorAll("tr.clickable").forEach(tr => tr.onclick = () => openFeature(S2.rows[+tr.dataset.i].f));
+}
+function openFeature(f) { runPair(f.lead, st.b, {k: featKind(f), scroll: true}); }
+function aCsv() {
+  const S2 = st.screenA; if (!S2) return; const q = CG.csvCell;
+  const lines = [["Alteration", "Kind", "Genes", "Known cancer gene", "n altered", "n wild-type", `Median ${S2.b} altered`, `Median ${S2.b} WT`,
+                  "Difference of medians", "Mann-Whitney p", "FDR (BH)", "Subtype-adjusted p (van Elteren)"].map(q).join(",")]
+    .concat(S2.rows.map(r => [featLabel(r.f), r.f.kind, r.f.genes.join(" "), CGLAB[r.f.cg] || "", r.n1, r.n2, r.ma, r.mw, r.d, r.p, r.q, r.pa].map(q).join(",")));
+  CG.download(`alterations_vs_${S2.b}_RNA_${S2.set}.csv`, lines);
+}
+
+// ---------------------------------------------------------------- panel 3: one alteration vs all genes
+async function runScreenB() {
+  const p = st.pair, set = S(); if (!p) return;
+  $("bRun").disabled = true;
+  try {
+    const E = await st.D.expr((got, tot) => msg("bMsg", `Downloading expression … ${(got / 1e6).toFixed(1)}${tot ? " / " + (tot / 1e6).toFixed(1) : ""} MB`));
+    msg("bMsg", "Computing …"); await new Promise(r => setTimeout(r, 20));
+    const nm = E.nm, u = E.u16, expressed = $("bExpressed").checked, rows = [];
+    const subtypes = st.D.meta.subtypeOrder;
+    for (let gi = 0; gi < E.genes.length; gi++) {
+      const off = gi * nm, v = set.idx.map(i => { const x = u[off + i]; return x === 65535 ? null : x / 1000; });
+      if (expressed && v.filter(x => x !== null && x >= 1).length < 3) continue;
+      if (p.cont) {
+        const jj = set.idx.map((_, j) => j).filter(j => v[j] !== null && p.c[j] !== null);
+        if (jj.length < 5) continue;
+        const s = CG.corr(jj.map(j => p.c[j]), jj.map(j => v[j]));
+        if (s.rho === null) continue;
+        rows.push({g: E.genes[gi], n1: s.n, d: s.rho, p: s.prho, r: s.r});
+      } else {
+        const x = [], y = [], sx = {}, sy = {};
+        p.grp.forEach((g, j) => { if (g === null || v[j] === null) return; const t = set.subtype[j];
+          if (g) { x.push(v[j]); (sx[t] = sx[t] || []).push(v[j]); } else { y.push(v[j]); (sy[t] = sy[t] || []).push(v[j]); } });
+        if (!x.length || y.length < 3) continue;
+        const mw = CG.mannWhitney(x, y), ma = CG.median(x), mb = CG.median(y);
+        const ve = CG.vanElteren(Object.keys(sx).map(t => ({x: sx[t], y: sy[t] || []})));
+        rows.push({g: E.genes[gi], n1: x.length, n2: y.length, ma, mw: mb, d: ma - mb, p: mw.p, pa: ve.p});
+      }
+    }
+    const q = CG.bh(rows.map(r => r.p)); rows.forEach((r, i) => r.q = q[i]);
+    rows.sort((x, y) => x.p - y.p || Math.abs(y.d) - Math.abs(x.d));
+    st.screenB = {a: p.a, k: p.k, set: set.key, cont: p.cont, rows};
+    const sig = rows.filter(r => r.q < 0.1).length;
+    msg("bMsg", `${rows.length.toLocaleString()} genes tested for ${esc(p.a)} ${esc(kindShort(p.k))} in the ${esc(set.label)}; ${sig} with FDR &lt; 0.1.`);
+    drawScreenB();
+  } catch (e) { msg("bMsg", `Could not run the screen (${esc(e.message)}).`, true); }
+  finally { $("bRun").disabled = false; }
+}
+function drawScreenB() {
+  const S3 = st.screenB; if (!S3) return;
+  const filt = $("bFilter").value.trim().toLowerCase();
+  const rows = S3.rows.filter(r => !filt || r.g.toLowerCase().includes(filt));
+  volcano("bVol", S3.rows, r => r.g, () => "#2370cd",
+          S3.cont ? `Spearman ρ with ${S3.a} copy number` : `Δ median RNA (${S3.a} ${kindShort(S3.k)} − WT, log2)`, r => runPair(S3.a, r.g, {k: S3.k, scroll: true}));
+  $("bTbl").innerHTML = (S3.cont ? `<thead><tr><th>Gene</th><th>n</th><th>Spearman ρ</th><th>p</th><th>FDR</th></tr></thead>`
+      : `<thead><tr><th>Gene</th><th>median alt.</th><th>median WT</th><th>Δ</th><th>p</th><th>FDR</th><th>p adj. subtype</th></tr></thead>`) + "<tbody>" +
+    rows.slice(0, 300).map(r => `<tr class="clickable" data-g="${esc(r.g)}"><td><b>${esc(r.g)}</b></td>` +
+      (S3.cont ? `<td class="num">${r.n1}</td>` : `<td class="num">${fmt(r.ma)}</td><td class="num">${fmt(r.mw)}</td>`) +
+      `<td class="num ${r.d > 0 ? "up" : r.d < 0 ? "down" : ""}">${(r.d > 0 ? "+" : "") + fmt(r.d)}</td>` +
+      `<td class="num">${fmtPh(r.p)}</td><td class="num">${fmtPh(r.q)}</td>${S3.cont ? "" : `<td class="num">${fmtPh(r.pa)}</td>`}</tr>`).join("") +
+    "</tbody>" + (rows.length > 300 ? `<caption style="caption-side:bottom" class="sub">Top 300 of ${rows.length.toLocaleString()} shown; filter or download the CSV for all.</caption>` : "");
+  $("bTbl").querySelectorAll("tr.clickable").forEach(tr => tr.onclick = () => runPair(S3.a, tr.dataset.g, {k: S3.k, scroll: true}));
+}
+function bCsv() {
+  const S3 = st.screenB; if (!S3) return; const q = CG.csvCell;
+  const head = S3.cont ? ["Gene", "n", "Spearman rho", "p", "FDR (BH)", "Pearson r"]
+    : ["Gene", "n altered", "n wild-type", "Median altered", "Median WT", "Difference of medians", "Mann-Whitney p", "FDR (BH)", "Subtype-adjusted p (van Elteren)"];
+  const lines = [head.map(q).join(",")].concat(S3.rows.map(r => (S3.cont ? [r.g, r.n1, r.d, r.p, r.q, r.r]
+    : [r.g, r.n1, r.n2, r.ma, r.mw, r.d, r.p, r.q, r.pa]).map(q).join(",")));
+  CG.download(`${S3.a}_${S3.k.replace(/[^\w.-]+/g, "_")}_vs_all_genes_${S3.set}.csv`, lines);
+}
+
+function volcano(div, rows, name, color, xTitle, onClick) {
+  if (!rows.length) return empty(div, "Nothing to test with these settings.");
+  clearEmpty(div);
+  const top = new Set(rows.slice(0, 12));
+  const y = r => -Math.log10(Math.max(r.p, 1e-300));
+  Plotly.react(div, [{type: "scattergl", mode: "markers", x: rows.map(r => r.d), y: rows.map(y),
+      text: rows.map(name), customdata: rows.map(r => [fmtPh(r.p), fmtPh(r.q)]),
+      hovertemplate: "<b>%{text}</b><br>Δ = %{x:.2f}<br>p = %{customdata[0]}, FDR = %{customdata[1]}<extra></extra>",
+      marker: {size: 7, color: rows.map(r => r.q < 0.1 ? color(r) : "#b8bcc2"), opacity: .85}},
+    {type: "scatter", mode: "text", x: [...top].map(r => r.d), y: [...top].map(y), text: [...top].map(name),
+      textposition: "top center", textfont: {size: 10.5}, hoverinfo: "skip"}],
+    L({height: 420, showlegend: false, margin: {l: 55, r: 10, t: 20, b: 50},
+       xaxis: {title: {text: xTitle}, zeroline: true, zerolinecolor: "#bbb"}, yaxis: {title: {text: "−log10 p"}},
+       annotations: [{xref: "paper", yref: "paper", x: 1, y: 1, xanchor: "right", yanchor: "top", showarrow: false,
+         font: {size: 11, color: "#666"}, text: "colored: FDR < 0.1 · click a point to open it"}]}), CFG);
+  const el = $(div); el.removeAllListeners && el.removeAllListeners("plotly_click");
+  el.on("plotly_click", ev => { const pt = ev.points[0]; if (pt.curveNumber === 0) onClick(rows[pt.pointIndex]); });
+}
+
+// ---------------------------------------------------------------- page
+function setTabs() {
+  $("setTabs").innerHTML = Object.entries(st.D.sets).map(([k, s]) =>
+    `<button data-k="${k}"${k === st.set ? ' class="on"' : ""}>${s.label[0].toUpperCase() + s.label.slice(1)} (${s.n})</button>`).join("");
+  $("setTabs").querySelectorAll("button").forEach(btn => btn.onclick = () => {
+    if (btn.dataset.k === st.set) return;
+    st.set = btn.dataset.k; setTabs(); labels();
+    const reA = !!st.screenA, reB = !!st.screenB; st.screenA = st.screenB = null;
+    ["aVol", "bVol"].forEach(d => Plotly.purge(d)); $("aTbl").innerHTML = $("bTbl").innerHTML = "";
+    runPair(st.a, st.b).then(() => { if (reA) runScreenA(); if (reB) runScreenB(); });
+  });
+}
+function labels() {
+  const s = S();
+  document.querySelectorAll(".lbl").forEach(el => el.textContent = s.label);
+  const M = st.D.meta;
+  $("legend").innerHTML = M.subtypeOrder.filter(t => s.subtype.includes(t))
+    .map(t => `<span><i style="background:${M.colors[t]}"></i>${esc(t)}</span>`).join("");
+}
+
+(async function init() {
+  try { st.D = await CG.load("data/"); }
+  catch (e) { msg("loadMsg", `Could not load the data: ${esc(e.message)}`, true); return; }
+  const D = st.D, h = readHash();
+  st.set = D.sets[h.set] ? h.set : Object.keys(D.sets)[0];
+  st.k = h.k || "mut";
+  $("loadMsg").textContent = "";
+  $("geneOptions").innerHTML = [...D.genes.values()].sort().map(g => `<option value="${esc(g)}">`).join("");
+  setTabs(); labels();
+  const go = () => runPair($("aGene").value, $("bGene").value, {k: $("aKind").value});
+  $("go").onclick = go;
+  ["aGene", "bGene"].forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); runPair($("aGene").value, $("bGene").value); } }));
+  $("aGene").addEventListener("change", () => { if (D.resolve($("aGene").value) !== st.a) runPair($("aGene").value, $("bGene").value); });
+  $("aKind").onchange = go;
+  $("pairCsv").onclick = pairCsv;
+  $("aRun").onclick = runScreenA; $("aCsv").onclick = aCsv; $("aFilter").oninput = drawScreenA;
+  $("aType").querySelectorAll("button").forEach(btn => btn.onclick = () => {
+    $("aType").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === btn)); if (st.screenA) runScreenA(); });
+  $("aDrivers").onchange = $("aMin").onchange = () => { $("minAltTxt").textContent = $("aMin").value; if (st.screenA) runScreenA(); };
+  $("bRun").onclick = runScreenB; $("bCsv").onclick = bCsv; $("bFilter").oninput = drawScreenB;
+  $("bExpressed").onchange = () => { if (st.screenB) runScreenB(); };
+  await runPair(h.a || "TP53", h.b || "ESR1", {k: st.k});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+# Data status: genetic background & expression
+
+What the site holds, what is planned, and what needs a decision. Items are ticked as they ship.
+Last updated: 2026-12-08.
+
+Status: ✅ in the site · ⬜ planned · ❓ to discuss
+
+## Data
+
+| Variation / data type | Source | Status | Where used |
+|---|---|---|---|
+| Gene expression: RNA log2(TPM+1) | DepMap 26Q3 | ✅ | All tools |
+| Point mutations and small insertions/deletions: missense, nonsense, frameshift, in-frame indels, splice site, start/stop lost. Protein-altering only (VEP impact HIGH/MODERATE) | DepMap 26Q3 OmicsSomaticMutations (Mutect2, hg38) | ✅ | Report (●, tables); Genetic Background & Expression |
+| Mutation classes: hotspot, likely loss of function, high impact in a known oncogene/tumor suppressor, specific protein changes | DepMap flags (Hotspot, LikelyLoF, OncogeneHighImpact, TumorSuppressorHighImpact) | ✅ | Genetic Background & Expression |
+| Gene-level copy number (relative to ploidy): amplification ≥ 2, gain ≥ 1.3, loss < 0.7, deep deletion < 0.3, and the continuous ratio | DepMap 26Q3 OmicsCNGeneWGS (exome CN for models without WGS) | ✅ | Report (▲ ▼, RNA vs CN); Genetic Background & Expression |
+| Protein (mass spectrometry) | CCLE 2019 (Nusinow et al. 2020), about 30 cell lines | ✅ | Report |
+| Molecular subtypes (Luminal, HER2-amp, Basal A/B, TNBC) | CCLE 2019 + DepMap receptor status / inferred subtypes | ✅ | All tools (colors, per-subtype statistics, subtype-adjusted p) |
+| Known cancer genes (filter) | DepMap oncogene/tumor-suppressor/hotspot flags across all DepMap models (842 genes) | ✅ | Genetic Background & Expression, panel 2 |
+| Gene fusions (RNA) | DepMap 26Q3 OmicsFusionFiltered | ⬜ | Planned: new alteration class |
+| Genome-wide signatures: ploidy, whole-genome doubling, LOH fraction, chromosomal instability, MSI | DepMap 26Q3 OmicsGlobalSignatures | ⬜ | Planned: strata / continuous covariates |
+| Copy-number segments (exact breakpoints, focal vs arm-level) | DepMap 26Q3 OmicsCNSegmentsWGS | ⬜ | Planned: Genome Navigator |
+| Large structural variants: translocations, large insertions/deletions beyond exome indels | Not in DepMap 26Q3; candidates: Sanger Cell Model Passports, CCLE 2019 (Ghandi et al.) | ❓ | Check coverage and license |
+| Germline status (e.g. BRCA1/2) | Not separated in DepMap (tumor-only calling); literature / Cell Model Passports | ❓ | — |
+| Promoter methylation (e.g. BRCA1 silencing) | CCLE 2019 RRBS | ❓ | — |
+| Combined backgrounds (e.g. PIK3CA-mutant and ERBB2-amplified) | Derived from the above | ❓ | — |
+
+## Tools
+
+- [x] Start page (portal) linking the tools; old report links forwarded to `report.html`
+- [x] Gene expression report (`report.html`)
+- [x] Correlate two genes (in the report)
+- [x] Genetic Background & Expression (`genetics.html`), panel 1: expression in altered vs wild-type models, overall and per subtype, with subtype-adjusted p (van Elteren)
+- [x] Panel 2: one gene's expression vs every alteration (mutation classes, amplification, deep deletion; amplicons tested once)
+- [x] Panel 3: one alteration vs every gene's expression (or Spearman with the copy-number ratio)
+- [ ] Fusions as an alteration class
+- [ ] Genome-wide signatures (WGD, ploidy, LOH, CIN, MSI) as groups or covariates
+- [ ] Genome Navigator: variants and expression on the genome (WashU Epigenome Browser)
+
+## Caveats
+
+- **Small numbers:** 77 cell lines and 30 organoids. Only 93 genes are mutated in ≥ 10 models (of 107), and 847 in ≥ 5. Most single alterations cannot reach significance after correcting for multiple tests. The screens find candidates; check each one in panel 1.
+- **Subtype confounding:** many alterations are tied to a subtype (e.g. TP53 mutations in basal lines). An overall difference can reflect subtype alone. Compare the subtype-adjusted p and the per-subtype rows.
+- **Germline variants:** mutations are called without a matched normal, so some germline variants may be included.
+- **Copy number:** values are relative to each model's ploidy. Models without WGS use older exome copy number (column `CN_Source` in the report's tables).
+- **Long genes:** genes such as TTN or MUC16 collect many passenger mutations. The "known cancer genes only" filter is on by default for this reason.
