@@ -149,7 +149,7 @@
     <span class="sub" id="loadMsg">Loading …</span>
   </div>
   <nav class="toc">
-    <a href="#leadsCard">Leads</a><a href="#stripCard">Every model</a><a href="#subCard">Subtypes</a>
+    <a href="#leadsCard">Leads</a><a href="#stripCard">Every model</a><a href="#lolCard">Protein mutations</a><a href="#subCard">Subtypes</a>
     <a href="#cnCard">Copy number</a><a href="#protCard">Protein</a><a href="#linCard">Other cancers</a>
     <a href="#coexCard">Co-expressed genes</a><a href="#altCard">Genetic correlates</a>
     <a href="#nbCard">Genomic neighborhood</a><a href="#grpCard">Compare a group</a><a href="#methods">Methods</a>
@@ -176,6 +176,20 @@
       <div class="seg small" id="sortSeg"><button data-k="rna" class="on">RNA</button><button data-k="sub">Subtype</button><button data-k="cn">Copy number</button><button data-k="prot">Protein</button></div>
     </div>
     <div id="strip"></div>
+  </section>
+
+  <section class="card" id="lolCard">
+    <h2>Mutations along the <span class="gn">the gene</span> protein</h2>
+    <div class="hint">Above: each dot is a breast model with a protein-altering mutation at that residue (click it).
+      Middle: protein domains (UniProt). Below: the same gene in all other DepMap models, as the number of models mutated
+      at each residue. Clusters at a few residues suggest gain of function; truncations spread along the protein suggest
+      loss of function. Click a lollipop below for its change and cancer types.</div>
+    <div class="row"><span class="sub">Color breast models by</span>
+      <div class="seg small" id="lolColor"><button data-k="type" class="on">Mutation type</button><button data-k="rna">RNA</button></div>
+      <span class="sub" id="lolMsg"></span></div>
+    <div id="lolPlot"></div>
+    <div class="row" id="lolPicks"></div>
+    <div class="info" id="lolInfo">Click a lollipop for details.</div>
   </section>
 
   <div class="grid2" style="margin-bottom:16px">
@@ -290,6 +304,14 @@
           copy number, the line is Spearman ρ of its copy number with the selected gene's.</li>
         <li><b>Groups:</b> Mann–Whitney on every gene (q over all genes); Fisher's exact test on every alteration
           (odds ratio with 0.5 added to each cell).</li>
+        <li><b>Protein positions:</b> residue from DepMap's protein change (VEP, MANE Select transcript); domains and
+          protein length from UniProt (reviewed human entries: Domain, DNA-binding and zinc-finger features). Where DepMap's
+          transcript is longer than UniProt's canonical isoform the axis is extended and positions may be offset. Types:
+          hotspot (DepMap flag), truncating (frameshift, nonsense), in-frame (indels, start/stop lost), missense; splice-site
+          calls have no residue and are counted only. DepMap removes common germline variants (gnomAD frequency ≥ 0.1%).
+          A residue is recurrent when ≥ 5 other models and ≥ 3% of the gene's mutations fall on it. Lead "clustered":
+          recurrent residues hold ≥ 25% of the gene's mutations across other cancers (≥ 20 mutations); "truncating":
+          ≥ 35% truncating and no such cluster. Domain lead: Fisher's exact test, breast vs other models.</li>
         <li><b>Similar models</b> (model card): Pearson correlation over the 2,000 most variable genes in the set.</li>
         <li>With 77 cell lines and 30 organoids most single results are not significant after correction. Use the leads to
           choose what to test, not as findings.</li>
@@ -320,6 +342,8 @@ const SURPRISE = ["ESR1", "GATA3", "FOXA1", "ERBB2", "GRB7", "KRT5", "VIM", "CDH
   "TP53", "PTEN", "RB1", "AR", "TFF1", "XBP1", "SPDEF", "CD44", "ZEB1", "SNAI2", "FGFR1", "MDM2", "CDKN2A", "BRCA1",
   "KRT14", "EPCAM", "CLDN4", "ELF3", "TPD52", "SOX10", "FOXC1", "EN1", "NOTCH1", "AKT1", "CDK4", "ESRP1", "MUCL1",
   "PGR", "TRPS1", "TBX3", "KRT18", "AGR2", "ANKRD30A", "PROM1", "ALDH1A1", "TFAP2C", "ZNF217", "PPM1D", "MAP3K1"];
+const MT = {H: {label: "Hotspot", color: "#ec4647", sym: "diamond"}, T: {label: "Truncating", color: "#6a4ce2", sym: "square"},
+            M: {label: "Missense", color: "#008a17", sym: "circle"}, I: {label: "In-frame / other", color: "#8a8a8a", sym: "triangle-up"}};
 const FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 const PCFG = {displaylogo: false, responsive: true, toImageButtonOptions: {format: "png", scale: 2},
   modeBarButtonsToRemove: ["lasso2d", "select2d", "autoScale2d", "toggleSpikelines", "hoverCompareCartesian", "hoverClosestCartesian"]};
@@ -331,7 +355,7 @@ const AX = (title, o = {}) => ({title: {text: title, font: {size: 12, color: "#6
   zerolinecolor: "#d5d8dc", linecolor: "#d5d8dc", tickfont: {color: "#666", size: 11}, automargin: true, ...o});
 
 // ---------------------------------------------------------------- state and data
-const S = {gene: null, set: "cell_lines", model: null, group: null, groupLabel: "", hiSub: null, partner: null,
+const S = {lolColor: "type", lolSel: null, gene: null, set: "cell_lines", model: null, group: null, groupLabel: "", hiSub: null, partner: null,
            coexMode: "all", coexDir: "pos", feat: null, win: 5, sort: "rna", nbSel: null, showAllLeads: false};
 let A, M, COL, SYM, ORDER, INFO = null, ALT = null, X = null, CNB = null;
 const CTX = new Map(), SC = {};
@@ -375,6 +399,44 @@ function symSvg(sym, color, size = 12) {
 })();
 
 function msg(t) { $("loadMsg").textContent = t; }
+
+// mutations along the protein (data/lol/, same shards as data/g###.json)
+const LOLS = {}, LOLG = new Map(); let SHARD_OF = null;
+function lolLoad(g) {
+  if (!SHARD_OF) { SHARD_OF = new Map(); A.meta.shards.forEach((gs, k) => gs.forEach(x => SHARD_OF.set(x, k))); }
+  const k = SHARD_OF.get(g);
+  if (k === undefined) return Promise.resolve(null);
+  const p = LOLS[k] || (LOLS[k] = fetch(`data/lol/g${String(k).padStart(3, "0")}.json`)
+    .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).catch(e => { delete LOLS[k]; throw e; }));
+  return p.then(d => { const v = {rec: d[g] || null, N: d._.N}; LOLG.set(g, v); return v; });
+}
+const decodePos = s => { const out = []; let p = 0; if (!s) return out;
+  for (const t of s.split(",")) { const [d, c] = t.split("*"); p += +d; out.push([p, c ? +c : 1]); } return out; };
+// same rules as mut_type() in 07_build_explorer.py
+function mutType(label, flags) {
+  if (flags.includes("hotspot")) return "H";
+  if (label.includes("fs") || (/Ter\d*$/.test(label) && !label.includes("ext"))) return "T";
+  if (/del|ins|dup|ext|\?/.test(label)) return "I";
+  return "M";
+}
+function lolData(c) {
+  if (c.res.lol) return c.res.lol;
+  const L = LOLG.get(c.gene);
+  if (!L) return null;
+  const rec = L.rec || {}, items = [], unplaced = [];
+  c.idx.forEach((_, p) => CG.variants(c.mut[p]).forEach(v => {
+    const m = v.label.match(/^p\.\D*?(\d+)/), t = mutType(v.label, v.flags);
+    (m ? items : unplaced).push({p, pos: m ? +m[1] : null, label: v.label.replace(/^p\./, ""), flags: v.flags, t});
+  }));
+  const pan = {};
+  for (const t of "HTMI") pan[t] = decodePos(rec[t]);
+  const tot = new Map();
+  for (const t of "HTMI") for (const [pos, n] of pan[t]) tot.set(pos, (tot.get(pos) || 0) + n);
+  const nPan = [...tot.values()].reduce((a, b) => a + b, 0);
+  const maxPos = Math.max(0, ...items.map(i => i.pos), ...tot.keys());
+  const len = Math.max(rec.L || 0, maxPos) || null;
+  return (c.res.lol = {rec, N: L.N, items, unplaced, pan, tot, nPan, len, beyond: rec.L && maxPos > rec.L + 1, dom: rec.d || []});
+}
 
 async function loadCN() {
   const [genes, r] = await Promise.all([fetch("data/cn_genes.json").then(r => r.json()), fetch("data/cn.bin")]);
@@ -481,13 +543,15 @@ function protStats(c) {
 async function go(gene, {keepHash = false} = {}) {
   msg(`Loading ${gene} …`);
   try { await A.ensure([gene]); } catch (e) { msg(`Could not load ${gene}: ${e.message}`); return; }
-  if (gene !== S.gene) { S.partner = null; S.feat = null; S.nbSel = null; S.showAllLeads = false; }
+  if (gene !== S.gene) { S.lolSel = null; S.partner = null; S.feat = null; S.nbSel = null; S.showAllLeads = false; }
   S.gene = gene;
   $("gIn").value = gene;
   document.title = `${gene} · Gene Explorer`;
   document.querySelectorAll(".gn").forEach(e => e.textContent = gene);
   msg("");
   renderAll();
+  if (!LOLG.has(gene)) lolLoad(gene).then(() => { if (S.gene === gene) { renderLol(); renderLeads(); renderHero(); } })
+    .catch(e => { if (S.gene === gene) $("lolMsg").textContent = `Protein positions not loaded: ${e.message}`; });
   if (!keepHash) window.scrollTo({top: 0, behavior: "smooth"});
 }
 function setSet(k) {
@@ -531,6 +595,7 @@ function wireUi() {
   const seg = (id, fn) => $(id).onclick = e => { const b = e.target.closest("button"); if (!b) return;
     $(id).querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); fn(b.dataset.k); };
   seg("sortSeg", k => { S.sort = k; renderStrip(); });
+  seg("lolColor", k => { S.lolColor = k; renderLol(); });
   seg("coexMode", k => { S.coexMode = k; renderCoex(); });
   seg("coexDir", k => { S.coexDir = k; renderCoex(); });
   seg("winSeg", k => { S.win = +k; S.nbSel = null; renderNb(); });
@@ -549,6 +614,7 @@ function renderLegend() {
 }
 
 function renderAll() {
+  S.lolSel = null;
   document.querySelectorAll(".lbl").forEach(e => e.textContent = lbl());
   $("setTabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.k === S.set));
   if (S.model !== null && !ctx().pos.has(S.model)) S.model = null;
@@ -556,7 +622,7 @@ function renderAll() {
 }
 // plots that depend on highlights (model, group, subtype)
 function renderViews() {
-  renderStrip(); renderSub(); renderCN(); renderProt(); renderLin();
+  renderStrip(); renderLol(); renderSub(); renderCN(); renderProt(); renderLin();
   if (X) { renderPair(); }
   if (ALT) renderAltStrip();
   if (CNB && X && INFO) renderNbPlot();
@@ -595,7 +661,7 @@ function renderHero() {
       </div></div>
     <div class="tiles">
       ${c.hasR ? T(fmt(CG.median(r)), `median RNA, log2(TPM+1) (n = ${r.length})`) + T(`${on}/${r.length}`, `${lbl()} expressing it (RNA ≥ 1)`) + pct : T("–", "no RNA data for this gene")}
-      ${T(nMut, `mutated${nMut ? ` (${nHot} hotspot, ${nLof} LoF)` : ""}`)}
+      ${T(nMut, `mutated${nMut ? ` (${nHot} hotspot, ${nLof} LoF)` : ""}${LOLG.get(g) ? ` · ${fmt(100 * ((LOLG.get(g).rec || {}).n || 0) / LOLG.get(g).N, 1)}% of other cancer models` : ""}`)}
       ${c.hasC ? T(`${nAmp} / ${nDel}`, "amplified / deep-deleted") : T("–", "no copy-number data")}
       ${T(nP || "–", nP ? "with protein data" : "no protein data")}
     </div>`;
@@ -672,6 +738,171 @@ function renderStrip() {
     if (Array.isArray(p) || p === undefined) p = ord[Math.round(pt.x)];
     if (Number.isInteger(p)) selectModel(c.idx[p]);
   }));
+}
+
+// ---------------------------------------------------------------- mutations along the protein
+function renderLol() {
+  const c = ctx(), d = lolData(c);
+  if (!d) { $("lolMsg").textContent = "Loading protein positions …"; return; }
+  const placedPan = d.nPan, G = c.gene;
+  if (!d.items.length && !placedPan && !d.len) {
+    $("lolMsg").textContent = ""; $("lolPicks").innerHTML = ""; $("lolInfo").textContent = "";
+    return emptyPlot("lolPlot", `No protein annotation or protein-altering mutation for ${esc(G)}.`);
+  }
+  const L = d.len || 100, rec = d.rec;
+  const nModels = new Set(d.items.map(i => i.p)).size;
+  $("lolMsg").innerHTML = `Breast ${lbl()}: <b>${d.items.length}</b> mutation${d.items.length === 1 ? "" : "s"} in ${nModels} model${nModels === 1 ? "" : "s"}` +
+    (d.unplaced.length ? ` (+${d.unplaced.length} without a residue)` : "") +
+    ` · other DepMap models: <b>${rec.n || 0}</b> of ${d.N.toLocaleString()} mutated (${fmt(100 * (rec.n || 0) / d.N, 1)}%)` +
+    (rec.sp ? `, ${rec.sp} splice-site calls not shown` : "") +
+    (rec.u ? ` · <a href="https://www.uniprot.org/uniprotkb/${esc(rec.u)}" target="_blank" rel="noopener">UniProt ${esc(rec.u)}</a>, ${rec.L} aa` : " · no UniProt entry") +
+    (d.beyond ? ` <span class="muted">(some residues lie beyond UniProt's length: DepMap's transcript is longer)</span>` : "");
+  const data = [];
+  // breast: stacked dots per residue
+  const byPos = new Map();
+  d.items.slice().sort((a, b) => a.pos - b.pos || ORDER.indexOf(c.sub[a.p]) - ORDER.indexOf(c.sub[b.p])).forEach(i => {
+    const k = (byPos.get(i.pos) || 0) + 1; byPos.set(i.pos, k); i.k = k; });
+  const sx = [], sy = [];
+  for (const [pos, k] of byPos) { sx.push(pos, pos, null); sy.push(0, k, null); }
+  data.push({type: "scatter", mode: "lines", x: sx, y: sy, line: {color: "#c4c8ce", width: 1.2}, hoverinfo: "skip", yaxis: "y", showlegend: false});
+  const rnaV = c.rna.filter(finite), lo = Math.min(...rnaV), hi = Math.max(...rnaV);
+  const hov = i => `<b>${esc(c.name[i.p])}</b> · ${esc(c.sub[i.p])}<br>${esc(G)} ${esc(i.label)} · ${MT[i.t].label}${i.flags.length ? ` (${esc(i.flags.join(", "))})` : ""}<br>${esc(G)} RNA ${fmt(c.rna[i.p])}`;
+  const byRna = S.lolColor === "rna" && rnaV.length;
+  "HTMI".split("").forEach((t, n) => {
+    const it = d.items.filter(i => i.t === t);
+    data.push({type: "scatter", mode: "markers", x: it.map(i => i.pos), y: it.map(i => i.k), customdata: it.map(i => i.p), yaxis: "y",
+      hovertext: it.map(hov), hoverinfo: "text", name: MT[t].label, legendgroup: t, showlegend: false,
+      marker: {symbol: MT[t].sym, size: 11, opacity: it.map(i => dimmed(c, i.p) ? 0.2 : 1),
+        color: byRna ? it.map(i => finite(c.rna[i.p]) ? c.rna[i.p] : lo) : MT[t].color,
+        ...(byRna ? {colorscale: [[0, "#cce3fd"], [0.5, "#519ced"], [1, "#0e3d7e"]], cmin: lo, cmax: hi,
+          showscale: n === 0, colorbar: {title: {text: `${G} RNA`, font: {size: 11}}, len: 0.32, y: 0.84, thickness: 10, tickfont: {size: 10}}} : {}),
+        line: {color: byRna ? it.map(i => MT[i.t].color) : "#fff", width: byRna ? 2 : 1}}});
+  });
+  if (S.model !== null && c.pos.has(S.model)) {
+    const mine = d.items.filter(i => i.p === c.pos.get(S.model));
+    if (mine.length) data.push({...ring(mine.map(i => i.pos), mine.map(i => i.k), c.name[mine[0].p]), yaxis: "y"});
+  }
+  // other models: lollipops hanging down, one per residue and type
+  const lab = rec.lab || {}, lin = rec.lin || {};
+  const px = [], py = [];
+  for (const [pos, n] of d.tot) { px.push(pos, pos, null); py.push(0, n, null); }
+  data.push({type: "scatter", mode: "lines", x: px, y: py, line: {color: "#c4c8ce", width: 1}, hoverinfo: "skip", yaxis: "y3", showlegend: false});
+  const breastAt = pos => d.items.filter(i => i.pos === pos).map(i => c.name[i.p]);
+  // one head per residue, in its most common type (ties: hotspot > truncating > missense > in-frame)
+  const byRes = new Map();
+  "HTMI".split("").forEach(t => d.pan[t].forEach(([pos, n]) => { const r = byRes.get(pos) || {}; r[t] = n; byRes.set(pos, r); }));
+  const domT = r => "HTMI".split("").reduce((b, t) => (r[t] || 0) > (r[b] || 0) ? t : b, "H");
+  const mix = r => "HTMI".split("").filter(t => r[t]).map(t => `${r[t]} ${MT[t].label.toLowerCase()}`).join(", ");
+  "HTMI".split("").forEach(t => {
+    const pts = [...byRes].filter(([, r]) => domT(r) === t).map(([pos]) => [pos, d.tot.get(pos)]);
+    data.push({type: "scatter", mode: "markers", x: pts.map(q => q[0]), y: pts.map(q => d.tot.get(q[0])), customdata: pts.map(q => q[0]), yaxis: "y3",
+      name: MT[t].label, legendgroup: t, showlegend: true,
+      hovertext: pts.map(([pos, n]) => `<b>Residue ${pos}</b>${lab[pos] ? ` · ${esc(lab[pos])}` : ""}<br>${n} model${n > 1 ? "s" : ""}: ${mix(byRes.get(pos))}` +
+        (lin[pos] ? `<br>${esc(lin[pos].split("|").join(", "))}` : "") + (breastAt(pos).length ? `<br>Breast: ${esc(breastAt(pos).join(", "))}` : "")),
+      hoverinfo: "text", marker: {symbol: MT[t].sym, size: pts.map(q => q[0] === S.lolSel ? 12 : 8), color: MT[t].color,
+        line: {color: pts.map(q => q[0] === S.lolSel ? "#191919" : "#fff"), width: pts.map(q => q[0] === S.lolSel ? 2 : 0.8)}}});
+  });
+  // domain track
+  const shapes = [{type: "rect", xref: "x", yref: "y2", x0: 1, x1: L, y0: -0.18, y1: 0.18, fillcolor: "#e9ebee", line: {width: 0}}];
+  const ann = [], dx = [], dy = [], dh = [], pxPerAa = 1250 / L;
+  d.dom.forEach(([s, e, name], k) => {
+    shapes.push({type: "rect", xref: "x", yref: "y2", x0: s, x1: e, y0: -0.42, y1: 0.42, fillcolor: k % 2 ? "#cfe0f5" : "#b6d5f8", line: {color: "#519ced", width: 1}});
+    const w = (e - s) * pxPerAa, fs = w > name.length * 6.2 + 6 ? 10.5 : w > name.length * 5 + 4 ? 9 : 0;
+    if (fs) ann.push({x: (s + e) / 2, y: 0, xref: "x", yref: "y2", text: esc(name), showarrow: false, font: {size: fs, color: "#0e3d7e"}});
+    for (let x = s; x <= e; x += Math.max(1, Math.round((e - s) / 12))) { dx.push(x); dy.push(0); dh.push(`<b>${esc(name)}</b><br>residues ${s}–${e}`); }
+  });
+  data.push({type: "scatter", mode: "markers", x: dx, y: dy, yaxis: "y2", hovertext: dh, hoverinfo: "text", marker: {size: 14, color: "rgba(0,0,0,0)"}, showlegend: false});
+  // labels for the most recurrent residues in other models
+  const topPos = [...d.tot].sort((a, b) => b[1] - a[1]).filter(([, n]) => n >= 3).slice(0, 6);
+  topPos.forEach(([pos, n]) => ann.push({x: pos, y: n, xref: "x", yref: "y3", text: esc(lab[pos] || String(pos)), showarrow: false, yshift: -12, font: {size: 10, color: "#333"}}));
+  const maxB = Math.max(1, ...byPos.values()), maxP = Math.max(1, ...d.tot.values());
+  ann.push({xref: "paper", yref: "paper", x: 0, y: 1.0, xanchor: "left", yanchor: "bottom", showarrow: false, text: `<b>Breast ${esc(lbl())}</b>`, font: {size: 11.5, color: "#444"}},
+           {xref: "paper", yref: "paper", x: 0, y: 0.44, xanchor: "left", yanchor: "bottom", showarrow: false, text: `<b>Other DepMap models</b> (n = ${d.N.toLocaleString()})`, font: {size: 11.5, color: "#444"}});
+  plot("lolPlot", data, LAY({height: 450, showlegend: true, legend: {orientation: "h", x: 0.5, xanchor: "center", y: 1.1, font: {size: 11}},
+    margin: {l: 54, r: 20, t: 44, b: 46}, shapes, annotations: ann,
+    xaxis: AX(`Residue${rec.u ? ` (UniProt ${rec.u})` : ""}`, {anchor: "y3", range: [-L * 0.01, L * 1.01], zeroline: false, showgrid: false}),
+    yaxis: AX("models", {domain: [0.62, 0.98], range: [0, maxB + 0.8], dtick: maxB > 8 ? undefined : 1, zeroline: false}),
+    yaxis2: {domain: [0.5, 0.58], range: [-0.6, 0.6], visible: false, fixedrange: true},
+    yaxis3: AX("models", {domain: [0, 0.42], range: [maxP * 1.12 + 0.5, 0], zeroline: false})}))
+    .then(el => bindClick(el, ev => { const pt = ev.points[0];
+      if (pt.data.yaxis === "y" && Number.isInteger(pt.customdata)) { selectModel(c.idx[pt.customdata]); return; }
+      if (pt.data.yaxis === "y3" && Number.isInteger(pt.customdata)) { S.lolSel = pt.customdata; renderLol(); } }));
+  lolPicks(c, d); lolInfo(c, d);
+}
+function lolPicks(c, d) {
+  const picks = [];
+  "HTMI".split("").forEach(t => { const ids = [...new Set(d.items.filter(i => i.t === t).map(i => c.idx[i.p]))];
+    if (ids.length >= 2) picks.push({label: `${MT[t].label} ${c.gene}`, ids}); });
+  d.dom.forEach(([s, e, name]) => { const ids = [...new Set(d.items.filter(i => i.pos >= s && i.pos <= e).map(i => c.idx[i.p]))];
+    if (ids.length >= 2) picks.push({label: `${c.gene} ${name} mutants`, ids}); });
+  $("lolPicks").innerHTML = picks.length ? `<span class="sub">Compare with the rest:</span> ` + picks.map((p, k) =>
+    `<button class="chip${S.groupLabel === p.label ? " on" : ""}" data-k="${k}">${esc(p.label)} · ${p.ids.length}</button>`).join("") : "";
+  $("lolPicks").onclick = e => { const b = e.target.closest("button[data-k]"); if (!b) return; const p = picks[+b.dataset.k]; setGroup(p.ids, p.label); flash("grpCard"); };
+}
+function lolInfo(c, d) {
+  const pos = S.lolSel;
+  if (pos === null || !d.tot.has(pos) && !d.items.some(i => i.pos === pos)) { $("lolInfo").innerHTML = "Click a lollipop in the lower panel for its change, cancer types and breast carriers."; return; }
+  const rec = d.rec, n = d.tot.get(pos) || 0, inB = d.items.filter(i => i.pos === pos);
+  const types = "HTMI".split("").map(t => { const q = d.pan[t].find(x => x[0] === pos); return q ? `${q[1]} ${MT[t].label.toLowerCase()}` : null; }).filter(Boolean).join(", ");
+  const dom = d.dom.filter(([s, e]) => pos >= s && pos <= e).map(x => x[2]);
+  $("lolInfo").innerHTML = `<b>Residue ${pos}</b>${rec.lab && rec.lab[pos] ? ` (most often ${esc(rec.lab[pos])})` : ""}${dom.length ? ` in ${esc(dom.join(", "))}` : ""} ·
+    ${n} other models (${types})${rec.lin && rec.lin[pos] ? ` · ${esc(rec.lin[pos].split("|").join(", "))}` : ""} ·
+    breast: ${inB.length ? inB.map(i => `${esc(c.name[i.p])} (${esc(i.label)})`).join(", ") : "none"}
+    ${inB.length >= 2 ? ` <button class="iconbtn" id="lolGrp">Compare these ${inB.length} with the rest</button>` : inB.length === 1 ? ` <button class="iconbtn" id="lolOne">Show ${esc(c.name[inB[0].p])}</button>` : ""}`;
+  const g = $("lolGrp"), o = $("lolOne");
+  if (g) g.onclick = () => { setGroup(inB.map(i => c.idx[i.p]), `${c.gene} residue ${pos}`); flash("grpCard"); };
+  if (o) o.onclick = () => selectModel(c.idx[inB[0].p]);
+}
+function lolLeads(c, push) {
+  const d = lolData(c); if (!d) return;
+  const G = c.gene, L = lbl(), rec = d.rec, lab = rec.lab || {};
+  // 1. breast models at a residue that recurs across cancers
+  const rr = new Map();
+  const minRec = Math.max(5, 0.03 * d.nPan);
+  d.items.forEach(i => { const n = d.tot.get(i.pos) || 0; if (n >= minRec) { if (!rr.has(i.pos)) rr.set(i.pos, []); rr.get(i.pos).push(i); } });
+  const best = [...rr].sort((a, b) => (d.tot.get(b[0]) - d.tot.get(a[0])) || b[1].length - a[1].length)[0];
+  if (best) { const [pos, it] = best, n = d.tot.get(pos), ids = [...new Set(it.map(i => c.idx[i.p]))];
+    push({cat: "Protein position", ic: "⌖", score: 4 + Math.log2(n) / 2 + ids.length / 2, s: n >= 20 ? 3 : 2,
+      t: `${ids.length} breast ${ids.length === 1 ? L.replace(/s$/, "") : L} carr${ids.length === 1 ? "ies" : "y"} ${G} ${lab[pos] || "residue " + pos}, recurrent across cancers`,
+      ev: `${n} other DepMap models are mutated at residue ${pos}${rec.lin && rec.lin[pos] ? ` (${esc(rec.lin[pos].split("|").join(", "))})` : ""} · breast: ${esc(it.map(i => `${c.name[i.p]} ${i.label}`).join(", "))}`,
+      q: ids.length >= 2 ? `A recurrent, likely functional residue: do these models share an expression program that the rest lack?` : `${c.name[it[0].p]} is a natural model of this recurrent change.`,
+      go: () => { S.lolSel = pos; if (ids.length >= 2) setGroup(ids, `${G} residue ${pos}`); else if (S.model !== ids[0]) selectModel(ids[0]); renderLol(); flash("lolCard"); },
+      act: ids.length >= 2 ? "Compare carriers" : "Show", pub: [G, lab[pos] || String(pos)]});
+  }
+  // 2. the gene's mutation pattern across cancers
+  if (d.nPan >= 20) {
+    const top = [...d.tot].filter(([, n]) => n >= minRec).sort((a, b) => b[1] - a[1]), share = top.reduce((s, x) => s + x[1], 0) / d.nPan;
+    const nT = d.pan.T.reduce((s, x) => s + x[1], 0), ft = nT / d.nPan;
+    const bT = d.items.filter(i => i.t === "T").length;
+    if (share >= 0.25) push({cat: "Protein position", ic: "⌖", score: 3 + share * 4, s: share >= 0.5 ? 3 : 2,
+      t: `Across cancers, ${G} mutations cluster at a few residues`,
+      ev: `${Math.round(100 * share)}% of ${d.nPan.toLocaleString()} mutations fall at ${top.length} residue${top.length > 1 ? "s" : ""}: ${top.slice(0, 5).map(([p, n]) => `${lab[p] || p} (${n})`).join(", ")}${top.length > 5 ? " …" : ""} · breast: ${d.items.length} mutations`,
+      q: `A clustered pattern points to gain of function (or dominant-negative change). Do breast lines with these residues behave differently from other mutants?`,
+      go: () => flash("lolCard"), act: "Show protein", pub: [G, "hotspot mutation"]});
+    else if (ft >= 0.35) push({cat: "Protein position", ic: "⌖", score: 3 + ft * 3, s: ft >= 0.5 ? 3 : 2,
+      t: `Across cancers, ${G} mutations are mostly truncating and spread out`,
+      ev: `${Math.round(100 * ft)}% truncating of ${d.nPan.toLocaleString()} mutations; no residue cluster · breast: ${bT} truncating of ${d.items.length}`,
+      q: `A tumor-suppressor pattern. Do breast truncating mutants lose ${G} RNA or the expression of its targets?`,
+      go: () => { const ids = [...new Set(d.items.filter(i => i.t === "T").map(i => c.idx[i.p]))]; if (ids.length >= 2) setGroup(ids, `Truncating ${G}`); flash("lolCard"); },
+      act: "Show protein", pub: [G, "tumor suppressor"]});
+  }
+  // 3. a domain hit more often in breast than elsewhere
+  const nb = d.items.length;
+  if (nb >= 4 && d.nPan >= 10) {
+    let bestD = null;
+    d.dom.forEach(([s, e, name]) => {
+      const a = d.items.filter(i => i.pos >= s && i.pos <= e).length;
+      let pin = 0; for (const [pos, n] of d.tot) if (pos >= s && pos <= e) pin += n;
+      const p = fisher(a, nb - a, pin, d.nPan - pin), diff = a / nb - pin / d.nPan;
+      if (a >= 3 && diff >= 0.25 && p < 0.05 && (!bestD || p < bestD.p)) bestD = {name, s, e, a, pin, p, diff};
+    });
+    if (bestD) push({cat: "Protein position", ic: "⌖", score: nlog(bestD.p) + 1, s: strength(bestD.p),
+      t: `Breast ${G} mutations concentrate in the ${bestD.name} region`,
+      ev: `${bestD.a} of ${nb} in breast vs ${Math.round(100 * bestD.pin / d.nPan)}% in other cancers · p ${pH(bestD.p)} (Fisher)`,
+      q: `A breast-specific mode of ${G} alteration? Compare these mutants with the rest.`,
+      go: () => { setGroup([...new Set(d.items.filter(i => i.pos >= bestD.s && i.pos <= bestD.e).map(i => c.idx[i.p]))], `${G} ${bestD.name} mutants`); flash("lolCard"); },
+      act: "Compare mutants", pub: [G, bestD.name.split(/[ ,]/)[0], "breast cancer"]});
+  }
 }
 
 // ---------------------------------------------------------------- subtype strip
@@ -1334,6 +1565,7 @@ function leads() {
             q: better.length ? `By dosage alone, ${better[0].g} is as strong a driver candidate as ${G}. Dosage is not proof: check dependency (CRISPR) data for both in amplified lines.` : `${G} is a candidate driver of the amplicon: test dependence in amplified lines.`,
             go: () => { S.nbSel = better.length ? better[0].g : null; S.win = 5; segOn("winSeg", "5"); renderNb(); flash("nbCard"); }, act: "Show neighborhood", pub: pm(G, "amplicon driver")}); } } }
   }
+  lolLeads(c, push);
   return out.sort((a, b) => b.score - a.score);
 }
 function strength(p) { return p < 1e-4 ? 3 : p < 1e-2 ? 2 : 1; }
@@ -1342,7 +1574,7 @@ let LEADS = [];
 function renderLeads() {
   if (!S.gene) return;
   LEADS = leads();
-  const pending = [!X && "co-expression", !ALT && "genetic background", !(CNB && INFO) && "amplicon"].filter(Boolean);
+  const pending = [!LOLG.has(S.gene) && "protein positions", !X && "co-expression", !ALT && "genetic background", !(CNB && INFO) && "amplicon"].filter(Boolean);
   const shown = S.showAllLeads ? LEADS : LEADS.slice(0, 8), SL = ["", "suggestive", "moderate", "strong"];
   $("leads").innerHTML = (shown.length ? shown.map((l, k) => `<div class="lead">
       <div class="cat"><span class="ic">${l.ic}</span>${esc(l.cat)}<span class="meter s${l.s}" title="Evidence: ${SL[l.s]}"><i></i><i></i><i></i><em>${SL[l.s]}</em></span></div>
