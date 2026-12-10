@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zo-1 drug response · breast cancer models</title>
+<title>Tahoe drug responses via Zo-1's zero-shot rule · breast CCLE models</title>
 <style>
   :root { --surface: #ffffff; --page: #f6f7f9; --text: #191919; --text2: #666666; --line: #e3e5e8;
           --accent: #2370cd; --chip: #eef3fb; --up: #c42a2b; --down: #1757ac; }
@@ -15,6 +15,8 @@
            position: sticky; top: 0; z-index: 20; }
   .home { font-size: 13px; color: var(--accent); text-decoration: none; }
   h1 { font-size: 20px; margin: 2px 0 0; display: inline-block; }
+  .zdesc { margin: 4px 0 2px; max-width: 105ch; font-size: 13px; line-height: 1.45; color: var(--text2); }
+  .zdesc b { color: var(--text); }
   .sub { color: var(--text2); font-size: 13px; }
   .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
          background: #fff1d6; color: #8a5a00; vertical-align: 3px; margin-left: 6px; letter-spacing: .02em; }
@@ -86,9 +88,14 @@
 <body>
 <header>
   <a class="home" href="index.html">← All tools</a>
-  <div><h1>Zo-1 drug response</h1><span class="tag">PREVIEW</span>
-    <span class="sub" style="margin-left:8px">Predicted gene-expression changes after drug treatment for the breast
-      <span class="lbl">cell lines</span>, from the Zo-1 model and the Tahoe-100M drug screen.</span></div>
+  <div><h1>Predicted Tahoe drug responses: Zo-1's zero-shot rule, adapted to breast CCLE models</h1>
+    <span class="tag">PREVIEW</span>
+    <p class="zdesc"><b>Not predictions from the trained Zo-1 model.</b> That model learns from a cell line's own measured drug
+      responses, which our breast <span class="lbl">cell lines</span> don't have, so it can't be run on them. Instead we apply
+      the simpler rule the Zo-1 paper gives for untreated lines (Eq. 11): the response measured in 48 Tahoe-100M cancer lines,
+      averaged, then scaled gene by gene by each model's own baseline expression. The paper takes that baseline from
+      single-cell untreated profiles; we use CCLE bulk RNA, and we checked the result ourselves
+      (<a href="#methods">validation</a>).</p></div>
   <div class="controls">
     <form class="dform" id="dForm" autocomplete="off">
       <input id="dIn" class="dinput" list="drugOptions" spellcheck="false" placeholder="Drug, e.g. Fulvestrant" aria-label="Drug">
@@ -165,13 +172,13 @@
           perturbation prediction</i>, <a href="https://arxiv.org/abs/2612.04139">arXiv:2612.04139</a>, 2026; preprint, not peer
           reviewed). Code and weights: <a href="https://huggingface.co/zolabs/zo1">huggingface.co/zolabs/zo1</a> (Apache-2.0),
           revision <code id="mRev"></code>.</li>
-        <li><b>What is computed.</b> For a cell line whose drug responses were never measured, Zo-1 predicts the panel's average
+        <li><b>What is computed.</b> For a cell line whose drug responses were never measured, the Zo-1 paper's zero-shot rule predicts the panel's average
           response to the drug-dose condition, rescaled gene by gene by the line's control expression relative to the panel's
           average control expression (paper Eq. 11, γ = 1): Δ<sub>c,g</sub> = x<sub>g</sub> · (φ<sub>c,g</sub> + ε) /
           (φ̄<sub>g</sub> + ε). x is the mean measured response over the donor lines, taken from the Zo-1 release's Tahoe donor
           table (plate-matched treated minus DMSO means, log1p raw counts).</li>
-        <li><b>Our change: CCLE RNA as the control profile.</b> Zo-1's released code only predicts the five held-out lines it
-          ships with, and the release has no control (DMSO) profiles. So φ is taken from CCLE bulk RNA (<span class="rel">DepMap 26Q3 Public</span>):
+        <li><b>Our change: CCLE RNA as the control profile.</b> The trained Zo-1 operator in the release learns from each line's own measured responses and only predicts the five
+          held-out lines it ships with, so it is not used here; and the release has no control (DMSO) profiles. So φ is taken from CCLE bulk RNA (<span class="rel">DepMap 26Q3 Public</span>):
           φ = log1p(<span id="mS"></span> × TPM), for the target model and for every donor line (<span id="mDonors"></span> of the
           <span id="mTahoe"></span> Tahoe lines are in DepMap); ε = <span id="mEps"></span>. These two settings were chosen on
           non-breast Tahoe lines. Zo-1's authors did not test bulk RNA as the control; the check below did.</li>
@@ -543,7 +550,7 @@ function methods() {
     predictions do not tell which models are specifically sensitive to a drug. The measured Tahoe responses do: relative to its usual
     response, BT-474 (HER2-amplified) is among the most responsive of the 50 lines to neratinib, tucatinib and lapatinib.`;
   $("rankLine").textContent = `across-line ranking of the drug-specific part, Spearman ${fmt(rk.norm)}`;
-  $("vTbl").innerHTML = `<tr><th>Tahoe line</th><th class="num">Panel average r</th><th class="num">Zo-1 + CCLE r</th><th class="num">Line-specific r</th><th class="num">Conditions</th></tr>` +
+  $("vTbl").innerHTML = `<tr><th>Tahoe line</th><th class="num">Panel average r</th><th class="num">Rule + CCLE r</th><th class="num">Line-specific r</th><th class="num">Conditions</th></tr>` +
     lines.sort((a, b) => b[1].zo1 - a[1].zo1).map(([l, v]) => `<tr${br.includes(l) ? ' style="font-weight:600"' : ""}><td>${esc(l)}${br.includes(l) ? " ★" : ""}</td><td class="num">${fmt(v.base)}</td><td class="num">${fmt(v.zo1)}</td><td class="num">${fmt(v.spec)}</td><td class="num">${v.n}</td></tr>`).join("");
   $("mNoRna").textContent = Z.noRna.length ? Z.noRna.join(", ") : "none";
   const ex = Z.models.filter(m => m.note);
