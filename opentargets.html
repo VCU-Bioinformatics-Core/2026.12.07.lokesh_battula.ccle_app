@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Targets Integrated · breast cancer models</title>
+<style>
+  :root { --surface: #ffffff; --page: #f6f7f9; --text: #191919; --text2: #666666; --line: #e3e5e8;
+          --accent: #2370cd; --chip: #eef3fb; --up: #c42a2b; --down: #1757ac; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--page); color: var(--text);
+         font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header { background: var(--surface); border-bottom: 1px solid var(--line); padding: 12px 28px 0;
+           position: sticky; top: 0; z-index: 20; }
+  .home { font-size: 13px; color: var(--accent); text-decoration: none; }
+  h1 { font-size: 20px; margin: 2px 0 0; display: inline-block; }
+  .sub { color: var(--text2); font-size: 13px; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+         background: #fff1d6; color: #8a5a00; vertical-align: 3px; margin-left: 6px; letter-spacing: .02em; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-top: 8px; }
+  form.gform { display: inline-flex; gap: 6px; }
+  .ginput { font: inherit; font-weight: 600; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; width: 150px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; background: var(--surface); padding: 6px 12px; font: inherit; cursor: pointer; color: var(--text2); }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: var(--accent); color: #fff; }
+  .seg.small button { padding: 3px 9px; font-size: 12.5px; }
+  select, input[type=number], input[type=search] { font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--line);
+         border-radius: 8px; background: var(--surface); color: var(--text); }
+  .primary { border: 0; background: var(--accent); color: #fff; border-radius: 8px; padding: 6px 14px; font: inherit;
+             font-weight: 600; cursor: pointer; }
+  .iconbtn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 5px 10px; cursor: pointer;
+             font: inherit; font-size: 13px; color: var(--text); text-decoration: none; display: inline-block; }
+  .iconbtn:hover, .primary:hover { filter: brightness(.97); }
+  nav.toc { display: flex; gap: 2px; margin-top: 8px; overflow-x: auto; }
+  nav.toc a { font-size: 12.5px; color: var(--text2); text-decoration: none; padding: 6px 10px 8px; border-bottom: 2px solid transparent; white-space: nowrap; }
+  nav.toc a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  main { max-width: 1480px; margin: 0 auto; padding: 16px 28px 60px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 12px;
+          margin-bottom: 16px; scroll-margin-top: 150px; transition: box-shadow .4s, border-color .4s; }
+  .card.flash { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(35, 112, 205, .18); }
+  .card h2 { font-size: 15px; margin: 0 0 2px; }
+  .card h3 { font-size: 13.5px; margin: 0 0 4px; }
+  .hint { color: var(--text2); font-size: 12.5px; margin-bottom: 6px; max-width: 1150px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid2 > .card, .grid3 > .card { margin-bottom: 0; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 1150px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+  .stack { display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 6px 0; }
+  .row label { font-size: 13px; display: inline-flex; gap: 5px; align-items: center; color: var(--text); }
+  /* table */
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  th, td { text-align: left; padding: 4px 7px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { position: sticky; top: 0; background: var(--surface); white-space: nowrap; font-weight: 600; color: var(--text2); font-size: 12px; z-index: 1; }
+  th.sort { cursor: pointer; } th.sort:hover { color: var(--accent); }
+  th.on { color: var(--text); } th .ar { font-size: 10px; }
+  th.grp { text-align: center; border-bottom: 0; padding-bottom: 0; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.click { cursor: pointer; }
+  tr.click:hover { background: var(--chip); }
+  tr.on { background: #e2ecfa; }
+  .tablewrap { max-height: 560px; overflow: auto; border-top: 1px solid var(--line); }
+  .gl { color: var(--accent); cursor: pointer; font-weight: 600; text-decoration: none; }
+  .gl:hover { text-decoration: underline; }
+  .muted { color: var(--text2); }
+  .small { font-size: 12px; }
+  .sbar { display: inline-flex; align-items: center; gap: 6px; }
+  .sbar .bar { width: 64px; }
+  .bar { height: 6px; background: var(--page); border-radius: 3px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 0 3px 3px 0; }
+  .tb { display: inline-block; min-width: 24px; text-align: center; font-size: 10.5px; font-weight: 600; border-radius: 4px;
+        padding: 1px 3px; margin-right: 2px; border: 1px solid var(--line); color: var(--text2); background: var(--surface); }
+  .tb.t1 { background: #84b9f3; border-color: #84b9f3; color: #191919; }
+  .tb.t2 { background: #257de0; border-color: #257de0; color: #fff; }
+  .tb.t3 { background: #0f4a96; border-color: #0f4a96; color: #fff; }
+  .stg { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; white-space: nowrap; }
+  .stg.s0 { color: var(--text2); }
+  .stg.s1 { background: #84b9f3; color: #191919; } .stg.s2 { background: #338ced; color: #fff; }
+  .stg.s3 { background: #1b64be; color: #fff; } .stg.s4 { background: #0e3d7e; color: #fff; }
+  .ev svg { display: block; }
+  .more { margin: 8px 0 0; }
+  .empty { color: var(--text2); padding: 30px 8px; text-align: center; font-size: 13px; }
+  .note { background: #fff8e6; border: 1px solid #f2d59b; border-radius: 10px; padding: 6px 12px; font-size: 12.5px; margin: 6px 0; }
+  .err { background: #fdecec; border: 1px solid #f1b8b5; border-radius: 10px; padding: 8px 12px; font-size: 13px; margin: 6px 0; }
+  textarea { font: inherit; font-size: 12.5px; width: 100%; max-width: 720px; height: 64px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+  details.paste summary { cursor: pointer; font-size: 13px; color: var(--accent); }
+  /* gene card */
+  .hero { display: grid; grid-template-columns: minmax(260px, 1fr) 1.6fr; gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } }
+  .gname { font-size: 34px; font-weight: 700; letter-spacing: -.01em; line-height: 1.1; }
+  .gdesc { font-size: 15px; margin-top: 2px; }
+  .gloc { font-size: 12.5px; color: var(--text2); margin-top: 2px; }
+  .links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .links a { font-size: 12px; padding: 3px 9px; }
+  .func { font-size: 13px; color: var(--text); margin-top: 10px; max-height: 7.5em; overflow: hidden; position: relative; }
+  .func.open { max-height: none; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .tile { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+  .tile b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .tile span { color: var(--text2); font-size: 12px; }
+  .hbars { display: grid; grid-template-columns: max-content 1fr 44px; gap: 5px 10px; align-items: center; font-size: 12.5px; }
+  .hbars .bar { height: 8px; }
+  .hbars .v { text-align: right; font-variant-numeric: tabular-nums; }
+  .tract { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 700px) { .tract { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .tract h4 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--text2); }
+  .tract ul { list-style: none; margin: 0; padding: 0; font-size: 12.5px; }
+  .tract li { padding: 1px 0; }
+  .tract li.no { color: #9a9a9a; }
+  .tract li::before { content: "○ "; color: #9a9a9a; }
+  .tract li.yes::before { content: "● "; color: var(--accent); }
+  .prio { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; }
+  .pf { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; font-size: 12.5px; }
+  .pf i { width: 26px; height: 14px; border-radius: 4px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+          font-style: normal; font-size: 11px; font-weight: 700; }
+  .pending { color: var(--text2); font-size: 12.5px; padding: 8px 2px; }
+  details.methods summary { cursor: pointer; font-weight: 600; }
+  details.methods div { font-size: 13px; max-width: 1150px; }
+  details.methods li { margin: 3px 0; }
+  code { font-size: 12px; background: var(--page); padding: 1px 5px; border-radius: 4px; }
+  footer { color: var(--text2); font-size: 12px; text-align: center; margin-top: 24px; }
+  .scroll { max-height: 330px; overflow: auto; }
+</style>
+<script src="plotly-3.4.0.min.js"></script>
+<script src="common.js"></script>
+</head>
+<body>
+<header>
+  <a class="home" href="index.html">← All tools</a>
+  <div><h1>Open Targets Integrated</h1><span class="tag">PREVIEW</span>
+    <span class="sub" style="margin-left:8px">Open Targets evidence for breast cancer, drugs and tractability, next to the
+      breast <span class="lbl">cell lines</span> (DepMap 26Q3 Public).</span></div>
+  <div class="controls">
+    <form class="gform" id="gForm" autocomplete="off">
+      <input id="gIn" class="ginput" list="geneOptions" spellcheck="false" placeholder="Gene, e.g. ERBB2" aria-label="Gene symbol">
+      <button class="primary" type="submit">Open card</button>
+    </form>
+    <div class="seg" id="setTabs" role="tablist" aria-label="Model set"></div>
+    <label class="sub">CCLE columns for <select id="subSel" aria-label="Subtype for the CCLE columns"></select></label>
+    <button class="iconbtn" id="copyLink" title="Copy a link to this view">Copy link</button>
+    <span class="sub" id="loadMsg">Loading …</span>
+  </div>
+  <nav class="toc">
+    <a href="#tableCard">Ranked genes</a><a href="#mapCard">Hypothesis map</a><a href="#geneCard">Gene card</a>
+    <a href="#crisprCard">CRISPR dependency</a><a href="#drugCard">Drugs</a><a href="#methods">Methods</a>
+  </nav>
+</header>
+<datalist id="geneOptions"></datalist>
+<main>
+  <section class="card" id="tableCard">
+    <h2>Ranked genes</h2>
+    <div class="hint">Every gene with Open Targets evidence for <b>breast cancer</b>, plus every gene in our data. Ranked by the
+      Open Targets association score (0–1), with the evidence behind it, how druggable the protein is, the furthest any drug
+      has reached in the clinic, and what the gene does in our <span class="lbl">cell lines</span>. Click a gene for its card.
+      <span id="evLegend"></span></div>
+    <div class="row">
+      <input type="search" id="fText" placeholder="Filter genes, e.g. ERBB or KRT" aria-label="Filter genes by symbol" style="width:220px">
+      <label>Score ≥ <input type="number" id="fScore" min="0" max="1" step="0.05" value="0" style="width:72px"></label>
+      <label><input type="checkbox" id="fCcle" checked> In our data</label>
+      <label><input type="checkbox" id="fAssoc" checked> Associated with breast cancer</label>
+      <label><input type="checkbox" id="fDrug"> Has an approved drug</label>
+      <label><input type="checkbox" id="fTract"> Small molecule or antibody tractable</label>
+      <label>Amplified in ≥ <input type="number" id="fAmp" min="0" max="100" step="5" value="0" style="width:64px"> %</label>
+      <label>Mutated in ≥ <input type="number" id="fMut" min="0" max="100" step="5" value="0" style="width:64px"> %</label>
+    </div>
+    <details class="paste"><summary>Restrict to a gene list</summary>
+      <div class="row"><textarea id="fList" placeholder="Paste symbols separated by spaces, commas or new lines"></textarea></div>
+      <div class="row"><button class="iconbtn" id="fListGo">Apply list</button><button class="iconbtn" id="fListClear">Clear</button>
+        <span class="sub" id="fListMsg"></span></div>
+    </details>
+    <div class="row"><span class="sub" id="tCount"></span><button class="iconbtn" id="csv" style="margin-left:auto">Download CSV</button></div>
+    <div class="tablewrap" id="tWrap"><table id="tbl"></table></div>
+    <div class="more"><button class="iconbtn" id="tMore" hidden>Show 200 more</button></div>
+  </section>
+
+  <section class="card" id="mapCard">
+    <h2>Hypothesis map</h2>
+    <div class="hint">Each dot is a gene from the table above (filters apply). Right of the plot: well supported for breast cancer
+      by Open Targets. Top: frequent in our models. Darker blue: further in the clinic. Genes high on the y axis but low on the x
+      axis are common in our models yet little studied in breast cancer. Click a dot to open its card.</div>
+    <div class="row"><span class="sub">Y axis</span>
+      <div class="seg small" id="mapY">
+        <button data-k="a" class="on">% amplified</button><button data-k="m">% mutated</button><button data-k="l">% deep-deleted</button><button data-k="x">Median RNA</button>
+      </div></div>
+    <div id="mapPlot" style="height:460px"></div>
+  </section>
+
+  <div id="geneCard" class="stack" style="scroll-margin-top:150px">
+    <section class="card"><div class="empty">Click a gene in the table, or type one above.</div></section>
+  </div>
+
+  <details class="card methods" id="methods">
+    <summary>Methods and data sources</summary>
+    <div>
+      <ul>
+        <li><b>Open Targets Platform</b> release 26.09 (Ochoa et al., <i>Nucleic Acids Res</i> 2023; data CC0). Disease:
+          <span id="mDisease">breast cancer</span>. The table is a snapshot of that release taken when this page was built
+          (<span id="mFetched">–</span>): association scores (overall and by data type, as on the Open Targets website),
+          tractability, safety liabilities, chemical probes, clinical-stage drugs and the core-essential flag for every gene.</li>
+        <li><b>Gene cards</b> are fetched live from the Open Targets API (<code id="mApi"></code>) when you open a gene, so they show
+          the current Open Targets release, which may be newer than the table. If the API cannot be reached, the parts from the
+          snapshot still show.</li>
+        <li><b>Gene matching:</b> Open Targets uses Ensembl gene IDs. Genes in our data were matched by symbol, then through
+          Open Targets' ID mapping (old symbols map to the current one; the card shows both when they differ).</li>
+        <li><b>Tractability</b> (Open Targets): per modality, ● approved drug, clinical candidate, or discovery evidence
+          (structures, ligands, pockets for small molecules; cell-surface location for antibodies; ubiquitination data for PROTACs).
+          Badges: SM small molecule, AB antibody, PR PROTAC, OC other modalities. Darker = further along.</li>
+        <li><b>Max stage</b>: the furthest clinical stage of any drug acting on the gene, for any disease.</li>
+        <li><b>CRISPR dependency</b>: DepMap CRISPR (Chronos) gene effect, as served by Open Targets (DepMap data CC BY 4.0).
+          0 = no effect of knocking out the gene; −1 = the median effect of common essential genes. Lines are matched to ours by
+          DepMap model ID. The DepMap release behind Open Targets may differ from our DepMap 26Q3 Public omics. Lines screened by DepMap
+          but not in our breast set are drawn hollow and gray, with the RNA value Open Targets reports.</li>
+        <li><b>CCLE columns</b> (our data, DepMap 26Q3 Public): median RNA log2(TPM+1); % of models with copy number ≥ 2× ploidy
+          (amplified) or &lt; 0.3× (deep deletion); % with a protein-altering mutation. Each is over the models with data, in the
+          chosen model set and subtype.</li>
+      </ul>
+    </div>
+  </details>
+  <footer>Data: Open Targets Platform 26.09 (CC0), DepMap 26Q3 Public (CC BY 4.0). Built 2026-12-08 by the VCU Bioinformatics Core.
+    Plotting: plotly.js (MIT license).</footer>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = CG.esc, fmt = CG.fmt;
+const finite = v => v !== null && v !== undefined && Number.isFinite(v);
+const OTAPI = new URLSearchParams(location.search).get("otapi") || "https://api.platform.opentargets.org/api/v4/graphql";
+const OTWEB = "https://platform.opentargets.org";
+const STAGE = ["–", "Phase 1", "Phase 2", "Phase 3", "Approved"];
+const STAGE_COL = ["#c9ccd1", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"];
+const STAGE_RAW = {APPROVAL: 4, PHASE_4: 4, PREAPPROVAL: 3, PHASE_3: 3, PHASE_2_3: 3, PHASE_2: 2, PHASE_1_2: 2, PHASE_1: 1, EARLY_PHASE_1: 1};
+const MOD = [["SM", "Small molecule"], ["AB", "Antibody"], ["PR", "PROTAC"], ["OC", "Other modalities"]];
+const TIER = ["no evidence", "discovery evidence", "clinical candidate", "approved drug"];
+const CCLE_COLS = {x: "Median RNA", a: "% amp", l: "% del", m: "% mut"};
+const PRIO = {maxClinicalStage: "Clinical precedence", isInMembrane: "Membrane protein", isSecreted: "Secreted",
+  hasPocket: "Binding pocket", hasLigand: "Known ligand", hasSmallMoleculeBinder: "Small-molecule binder",
+  hasHighQualityChemicalProbes: "High-quality chemical probe", geneticConstraint: "Genetic constraint",
+  mouseKOScore: "Mouse knockout phenotype", mouseOrthologMaxIdentityPercentage: "Mouse ortholog identity",
+  paralogMaxIdentityPercentage: "Paralogs", hasSafetyEvent: "Known safety event", geneEssentiality: "Gene essentiality",
+  tissueSpecificity: "Tissue specificity", tissueDistribution: "Tissue distribution",
+  celltypeSpecificity: "Cell-type specificity", celltypeDistribution: "Cell-type distribution"};
+const FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+const PCFG = {displaylogo: false, responsive: true, toImageButtonOptions: {format: "png", scale: 2},
+  modeBarButtonsToRemove: ["lasso2d", "select2d", "autoScale2d", "toggleSpikelines", "hoverCompareCartesian", "hoverClosestCartesian"]};
+const LAY = (o = {}) => ({font: {family: FONT, size: 12, color: "#191919"}, paper_bgcolor: "#fff", plot_bgcolor: "#fff",
+  margin: {l: 54, r: 14, t: 20, b: 46}, showlegend: false, hovermode: "closest",
+  hoverlabel: {bgcolor: "#fff", bordercolor: "#d5d8dc", font: {family: FONT, color: "#191919", size: 12}}, ...o});
+const AX = (title, o = {}) => ({title: {text: title, font: {size: 12, color: "#666"}}, gridcolor: "#eef0f2",
+  zerolinecolor: "#d5d8dc", linecolor: "#d5d8dc", tickfont: {color: "#666", size: 11}, automargin: true, ...o});
+
+// ---------------------------------------------------------------- state
+const S = {set: "cell_lines", sub: "All", sort: "s", desc: true, shown: 200, list: null, gene: null, mapY: "a"};
+let A, M, COL, SYM, T, N, ROW = new Map(), BYENSG = new Map(), DT = [], CC = {}, VIEW = [];
+const LIVE = new Map();
+const sc = i => T.s[i] < 5 ? "<0.01" : fmt(T.s[i] / 1000);
+const ensg = i => "ENSG" + String(T.e[i]).padStart(11, "0");
+const set = () => A.sets[S.set];
+const msg = t => { $("loadMsg").textContent = t; };
+
+// ---------------------------------------------------------------- start
+(async function init() {
+  try {
+    A = await CG.load("data/");
+    const r = await fetch("data/ot/table.json"); if (!r.ok) throw new Error(`HTTP ${r.status} for data/ot/table.json`);
+    T = await r.json();
+  } catch (e) { msg(""); $("loadMsg").innerHTML = `<span style="color:#b3261e">${esc(e.message)}</span>`; return; }
+  M = A.meta.models; COL = A.meta.colors; SYM = A.meta.symbols;
+  N = T.g.length; DT = Object.keys(T.d);
+  T.g.forEach((g, i) => { ROW.set(g.toUpperCase(), i); BYENSG.set(T.e[i], i); });
+  Object.entries(T.alias).forEach(([i, s]) => { if (!ROW.has(s.toUpperCase())) ROW.set(s.toUpperCase(), +i); });
+  $("geneOptions").innerHTML = T.g.filter((g, i) => T.cc[i] || T.s[i]).sort().map(g => `<option value="${esc(g)}">`).join("");
+  $("mDisease").textContent = `${T.ot.disease.name} (${T.ot.disease.id}), ${T.ot.nAssoc.toLocaleString()} associated genes`;
+  $("evLegend").textContent = `Evidence bars, left to right: ${DT.map(k => T.ot.datatypes[k].toLowerCase()).join(", ")}.`;
+  $("mFetched").textContent = T.ot.fetched || "–"; $("mApi").textContent = OTAPI;
+  $("setTabs").innerHTML = Object.values(A.sets).map(s => `<button data-k="${s.key}">${s.label[0].toUpperCase() + s.label.slice(1)} (${s.n})</button>`).join("");
+  readHash();
+  if (!A.sets[S.set]) S.set = Object.keys(A.sets)[0];
+  wireUi();
+  await setSet(S.set, true);
+  msg("");
+  if (S.gene) openGene(S.gene, {scroll: false});
+  window.addEventListener("hashchange", () => { if (location.hash !== lastHash) { readHash(); setSet(S.set, true).then(() => S.gene && openGene(S.gene)); } });
+})();
+
+async function loadCcle(k) {
+  if (CC[k]) return CC[k];
+  const r = await fetch(`data/ot/ccle_${k}.json`); if (!r.ok) throw new Error(`HTTP ${r.status} for ccle_${k}.json`);
+  return (CC[k] = await r.json());
+}
+async function setSet(k, force = false) {
+  if (!A.sets[k] || (k === S.set && !force)) return;
+  S.set = k;
+  $("setTabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.k === k));
+  document.querySelectorAll(".lbl").forEach(e => e.textContent = set().label);
+  msg(`Loading ${set().label} …`);
+  try { await loadCcle(k); } catch (e) { msg(`CCLE columns not loaded: ${e.message}`); return; }
+  msg("");
+  const gs = CC[k].groups;
+  if (!gs.some(g => g.name === S.sub)) S.sub = "All";
+  $("subSel").innerHTML = gs.map(g => `<option value="${esc(g.name)}">${esc(g.name === "All" ? `all ${set().label}` : g.name)} (${g.n})</option>`).join("");
+  $("subSel").value = S.sub;
+  refresh();
+  if (S.row !== undefined) renderCardShellKeep();
+  writeHash();
+}
+const ccv = (f, i) => { const v = CC[S.set][S.sub][f][i]; return v < 0 ? null : f === "x" ? v / 10 : v; };
+
+// ---------------------------------------------------------------- table
+function filtered() {
+  const q = $("fText").value.trim().toUpperCase(), min = +$("fScore").value * 1000 || 0;
+  const cc = $("fCcle").checked, as = $("fAssoc").checked, dr = $("fDrug").checked, tr = $("fTract").checked;
+  const amp = +$("fAmp").value || 0, mut = +$("fMut").value || 0;
+  const out = [];
+  for (let i = 0; i < N; i++) {
+    if (cc && !T.cc[i]) continue;
+    if (as && !T.s[i]) continue;
+    if (T.s[i] < min) continue;
+    if (dr && T.ph[i] < 4) continue;
+    if (tr && T.tr[i][0] === "0" && T.tr[i][1] === "0") continue;
+    if (S.list && !S.list.has(i)) continue;
+    if (q && !T.g[i].toUpperCase().includes(q) && !(T.alias[i] || "").toUpperCase().includes(q)) continue;
+    if (amp && !(ccv("a", i) >= amp)) continue;
+    if (mut && !(ccv("m", i) >= mut)) continue;
+    out.push(i);
+  }
+  return out;
+}
+function sortKey(k) {
+  if (k === "g") return i => T.g[i];
+  if (k in CCLE_COLS) return i => ccv(k, i);
+  if (k.startsWith("d:")) { const a = T.d[k.slice(2)]; return i => a[i]; }
+  if (k === "tr") return i => [...T.tr[i]].reduce((s, c) => s + +c, 0) * 10 + +T.tr[i][0];
+  return i => T[k][i];
+}
+function refresh() {
+  const key = sortKey(S.sort), dir = S.desc ? -1 : 1;
+  VIEW = filtered().map(i => [i, key(i)]).sort((a, b) => {
+    const x = a[1], y = b[1];
+    if (x === null && y === null) return a[0] - b[0];
+    if (x === null) return 1; if (y === null) return -1;
+    return (x < y ? -1 : x > y ? 1 : a[0] - b[0]) * dir;
+  }).map(p => p[0]);
+  S.shown = 200;
+  renderTable(); renderMap();
+}
+function evSvg(i) {
+  const w = 7, gap = 2, h = 18, n = DT.length;
+  const bars = DT.map((k, j) => { const v = T.d[k][i] / 1000, bh = Math.max(v * h, v > 0 ? 1.5 : 0);
+    return `<rect x="${j * (w + gap)}" y="${h - bh}" width="${w}" height="${bh}" rx="1.5" fill="#2370cd"/>` +
+      `<rect x="${j * (w + gap)}" y="${h - 1}" width="${w}" height="1" fill="#e3e5e8"/>`; }).join("");
+  const tip = DT.map(k => `${T.ot.datatypes[k]}: ${fmt(T.d[k][i] / 1000)}`).join("\n");
+  return `<svg width="${n * (w + gap)}" height="${h}" role="img" aria-label="${esc(tip)}"><title>${esc(tip)}</title>${bars}</svg>`;
+}
+const trBadges = i => MOD.map(([m, l], j) => { const t = +T.tr[i][j];
+  return `<span class="tb t${t}" title="${l}: ${TIER[t]}">${m}</span>`; }).join("");
+const stagePill = s => `<span class="stg s${s}">${STAGE[s]}</span>`;
+function renderTable() {
+  const th = (k, label, cls = "", title = "") => `<th class="sort ${cls} ${S.sort === k ? "on" : ""}" data-k="${k}" title="${esc(title || "Sort by " + label)}">${label}${S.sort === k ? ` <span class="ar">${S.desc ? "▼" : "▲"}</span>` : ""}</th>`;
+  const sub = S.sub === "All" ? `all ${set().label}` : S.sub;
+  let h = `<thead><tr><th colspan="9" class="grp">Open Targets · breast cancer</th><th colspan="4" class="grp">Our data · ${esc(sub)}</th></tr><tr>` +
+    `<th class="num">#</th>` + th("g", "Gene") + th("s", "Score", "", "Open Targets association score with breast cancer") +
+    `<th title="${esc(DT.map(k => T.ot.datatypes[k]).join(", "))}">Evidence by type</th>` +
+    th("tr", "Tractability") + th("ph", "Max stage", "", "Furthest clinical stage of any drug on this gene") +
+    th("nd", "Drugs", "num", "Drugs and clinical candidates") + th("sf", "Safety", "num", "Known safety liabilities") +
+    th("hp", "Probes", "num", "High-quality chemical probes") +
+    Object.entries(CCLE_COLS).map(([k, l]) => th(k, l, "num")).join("") + `</tr></thead><tbody>`;
+  const rows = VIEW.slice(0, S.shown);
+  h += rows.map((i, n) => {
+    const al = T.alias[i] ? ` <span class="muted small" title="Open Targets symbol">(${esc(T.alias[i])})</span>` : "";
+    const ess = T.es[i] ? ` <span class="muted small" title="Core essential gene (Open Targets / DepMap)">ess.</span>` : "";
+    const c = k => { const v = ccv(k, i); return v === null ? `<span class="muted">–</span>` : k === "x" ? fmt(v, 1) : v; };
+    return `<tr class="click${S.gene === T.g[i] ? " on" : ""}" data-i="${i}"><td class="num muted">${n + 1}</td>` +
+      `<td><a class="gl">${esc(T.g[i])}</a>${al}${ess}</td>` +
+      `<td><span class="sbar"><span class="bar"><i style="width:${T.s[i] / 10}%"></i></span>${T.s[i] ? sc(i) : `<span class="muted">–</span>`}</span></td>` +
+      `<td class="ev">${T.s[i] ? evSvg(i) : ""}</td><td style="white-space:nowrap">${trBadges(i)}</td><td>${stagePill(T.ph[i])}</td>` +
+      `<td class="num">${T.nd[i] || ""}</td><td class="num">${T.sf[i] || ""}</td><td class="num">${T.hp[i] || ""}</td>` +
+      Object.keys(CCLE_COLS).map(k => `<td class="num">${c(k)}</td>`).join("") + `</tr>`;
+  }).join("");
+  $("tbl").innerHTML = h + `</tbody>`;
+  if (!VIEW.length) $("tbl").innerHTML += `<tbody><tr><td colspan="13" class="empty">No genes pass these filters.</td></tr></tbody>`;
+  $("tCount").textContent = `${VIEW.length.toLocaleString()} genes` + (VIEW.length > rows.length ? `, showing the first ${rows.length.toLocaleString()}` : "");
+  $("tMore").hidden = VIEW.length <= S.shown;
+}
+
+// ---------------------------------------------------------------- hypothesis map
+function renderMap() {
+  const f = S.mapY, ylab = {a: "% amplified", m: "% with a protein-altering mutation", l: "% deep-deleted", x: "Median RNA log2(TPM+1)"}[f];
+  const sub = S.sub === "All" ? `all ${set().label}` : S.sub;
+  const pts = VIEW.filter(i => T.s[i] > 0 && ccv(f, i) !== null);
+  if (!pts.length) { Plotly.react("mapPlot", [], LAY({annotations: [{text: "No associated genes with data pass the filters.", showarrow: false, xref: "paper", yref: "paper", x: .5, y: .5}]}), PCFG); return; }
+  const jit = i => ((T.e[i] * 2654435761) % 1000) / 1000 - .5;   // fixed per gene
+  const traces = [0, 1, 2, 3, 4].map(s => {
+    const ix = pts.filter(i => T.ph[i] === s);
+    return {type: "scattergl", mode: "markers", name: STAGE[s] === "–" ? "No clinical drug" : STAGE[s], x: ix.map(i => T.s[i] / 1000),
+      y: ix.map(i => ccv(f, i) + (f === "x" ? 0 : jit(i) * 0.8)), customdata: ix,
+      text: ix.map(i => `<b>${esc(T.g[i])}</b><br>Open Targets score ${sc(i)}<br>${ylab}: ${f === "x" ? fmt(ccv(f, i), 1) : ccv(f, i)}` +
+        `<br>Max stage: ${STAGE[T.ph[i]] === "–" ? "none" : STAGE[T.ph[i]]}`), hovertemplate: "%{text}<extra></extra>",
+      marker: {size: s ? 8 : 6, color: STAGE_COL[s], opacity: s ? .95 : .6, line: {color: "#fff", width: s ? 1 : 0}}};
+  }).filter(t => t.x.length);
+  const sel = S.gene && ROW.has(S.gene.toUpperCase()) ? ROW.get(S.gene.toUpperCase()) : null;
+  const ann = sel !== null && pts.includes(sel) ? [{x: T.s[sel] / 1000, y: ccv(f, sel), text: esc(T.g[sel]), showarrow: true, arrowhead: 0, ax: 24, ay: -24,
+    font: {size: 12, color: "#191919"}, bgcolor: "rgba(255,255,255,.85)"}] : [];
+  Plotly.react("mapPlot", traces, LAY({showlegend: true, legend: {orientation: "h", y: 1.08, x: 0, title: {text: "Max clinical stage "}},
+    xaxis: AX("Open Targets association score with breast cancer", {range: [0, 1.02]}),
+    yaxis: AX(`${ylab} (${sub})`, {rangemode: "tozero"}), annotations: ann, margin: {l: 60, r: 14, t: 34, b: 46}}), PCFG);
+  const el = $("mapPlot");
+  el.removeAllListeners?.("plotly_click");
+  el.on("plotly_click", e => { const p = e.points[0]; if (p) openGene(T.g[p.customdata]); });
+}
+
+// ---------------------------------------------------------------- gene card
+function resolveRow(q) {
+  const u = String(q || "").trim().toUpperCase();
+  if (ROW.has(u)) return ROW.get(u);
+  const m = u.match(/^ENSG0*(\d+)$/); if (m && BYENSG.has(+m[1])) return BYENSG.get(+m[1]);
+  return null;
+}
+const Q_GENE = `query($id:String!,$efo:String!){ target(ensemblId:$id){ id approvedSymbol approvedName biotype functionDescriptions
+  genomicLocation{ chromosome start end }
+  tractability{ label modality value } safetyLiabilities{ event eventId datasource url literature effects{ direction dosing }
+  biosamples{ tissueLabel cellLabel } } chemicalProbes{ id control isHighQuality mechanismOfAction origin probesDrugsScore }
+  prioritisation{ items{ key value } } isEssential
+  depMapEssentiality{ tissueName screens{ depmapId cellLineName geneEffect expression diseaseFromSource } }
+  drugAndClinicalCandidates{ count rows{ maxClinicalStage drug{ id name drugType mechanismsOfAction{ rows{ mechanismOfAction actionType } } }
+  diseases{ diseaseFromSource disease{ id name } } } }
+  associatedDiseases(page:{index:0,size:12}){ count rows{ score disease{ id name } } } }
+  disease(efoId:$efo){ id name } }`;
+function fetchLive(e) {
+  if (!LIVE.has(e)) LIVE.set(e, fetch(OTAPI, {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({query: Q_GENE, variables: {id: e, efo: T.ot.disease.id}})})
+    .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+    .then(d => { if (d.errors && !d.data?.target) throw new Error(d.errors[0].message); if (!d.data?.target) throw new Error("gene not found"); return d.data.target; })
+    .catch(err => { LIVE.delete(e); throw err; }));
+  return LIVE.get(e);
+}
+async function openGene(q, {scroll = true} = {}) {
+  const i = resolveRow(q);
+  if (i === null) { msg(`"${q}" has no Ensembl ID in Open Targets or in our data.`); return; }
+  S.gene = T.g[i]; S.row = i; $("gIn").value = S.gene;
+  document.title = `${S.gene} · Open Targets Integrated`;
+  writeHash();
+  $("tbl").querySelectorAll("tr.click").forEach(r => r.classList.toggle("on", +r.dataset.i === i));
+  renderMap();
+  renderCardShell(i);
+  if (scroll) { const el = $("geneCard"); el.scrollIntoView({behavior: "smooth", block: "start"});
+    el.firstElementChild?.classList.add("flash"); setTimeout(() => el.firstElementChild?.classList.remove("flash"), 1400); }
+  const sym = A.resolve(T.g[i]);
+  const ccle = sym ? A.ensure([sym]).catch(() => null) : Promise.resolve(null);
+  let t;
+  try { t = await fetchLive(ensg(i)); }
+  catch (e) {
+    if (S.row !== i) return;
+    document.querySelectorAll("#geneCard .live").forEach(el => el.innerHTML =
+      `<div class="err">Open Targets API unavailable (${esc(e.message)}). The association scores above come from the snapshot in this page;
+       try again later or <a href="${OTWEB}/target/${ensg(i)}" target="_blank" rel="noopener">open the gene on the Open Targets website</a>.</div>`);
+    return;
+  }
+  await ccle;
+  if (S.row !== i) return;
+  S.live = t;
+  renderCardLive(i, t);
+}
+function renderCardShell(i) {
+  const e = ensg(i), g = T.g[i], inC = !!T.cc[i];
+  const tiles = [
+    [T.s[i] ? sc(i) : "–", T.s[i] ? `breast cancer score (rank ${(T.s.filter(v => v > T.s[i]).length + 1).toLocaleString()} of ${T.ot.nAssoc.toLocaleString()})` : "no breast cancer evidence"],
+    [STAGE[T.ph[i]] === "–" ? "None" : STAGE[T.ph[i]], `max clinical stage (${T.nd[i]} drug${T.nd[i] === 1 ? "" : "s"} or candidates)`],
+    [T.sf[i] || "0", "known safety liabilities"], [T.hp[i] || "0", "high-quality chemical probes"],
+    ...(inC ? [[fmt(ccv("x", i), 1), `median RNA, ${S.sub === "All" ? set().label : S.sub}`], [`${ccv("a", i) ?? "–"}% / ${ccv("m", i) ?? "–"}%`, "amplified / mutated"]] : [])];
+  const evb = T.s[i] ? `<div class="hbars">${DT.map(k => { const v = T.d[k][i] / 1000;
+    return `<span>${esc(T.ot.datatypes[k])}</span><span class="bar"><i style="width:${v * 100}%"></i></span><span class="v">${v ? fmt(v) : "–"}</span>`; }).join("")}</div>`
+    : `<div class="pending">Open Targets lists no evidence linking ${esc(g)} to breast cancer.</div>`;
+  $("geneCard").innerHTML = `
+    <section class="card"><div class="hero">
+      <div><div class="gname">${esc(g)}</div>${T.alias[i] ? `<div class="gloc">Open Targets symbol: ${esc(T.alias[i])}</div>` : ""}
+        <div class="gdesc live-name"></div><div class="gloc">${e}${inC ? "" : " · not in our CCLE data"}</div>
+        <div class="links">
+          <a class="iconbtn" href="${OTWEB}/target/${e}" target="_blank" rel="noopener">Open Targets ↗</a>
+          ${T.s[i] ? `<a class="iconbtn" href="${OTWEB}/evidence/${e}/${T.ot.disease.id}" target="_blank" rel="noopener">Breast cancer evidence ↗</a>` : ""}
+          ${inC ? `<a class="iconbtn" href="explorer.html#gene=${encodeURIComponent(g)}&set=${S.set}">Gene Explorer</a>
+                   <a class="iconbtn" href="genetics.html#set=${S.set}&a=${encodeURIComponent(g)}&k=mut&b=${encodeURIComponent(g)}">Genetic background</a>` : ""}
+        </div>
+        <div class="func live-func"><div class="pending">Loading the gene from Open Targets …</div></div></div>
+      <div><div class="tiles">${tiles.map(([b, s]) => `<div class="tile"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("")}</div>
+        <h3 style="margin-top:12px">Evidence for breast cancer by data type <span class="muted small">(snapshot, Open Targets 26.09)</span></h3>${evb}</div>
+    </div></section>
+    <section class="card" id="crisprCard"><h2>CRISPR dependency in breast lines</h2>
+      <div class="hint">Does knocking out ${esc(g)} hurt breast cancer cells, and does that track its expression? One dot per DepMap CRISPR screen.
+        Left of the dashed line (gene effect −1) the cells depend on the gene about as much as on common essential genes.</div>
+      <div class="live"><div class="pending">Loading …</div></div><div id="crisprPlot" style="height:380px" hidden></div><div id="crisprNote" class="hint"></div></section>
+    <div class="grid2">
+      <section class="card"><h2>Tractability</h2><div class="hint">How Open Targets rates the protein for each drug modality.</div><div class="live" id="tractBox"><div class="pending">Loading …</div></div></section>
+      <section class="card"><h2>Target profile</h2><div class="hint">Open Targets prioritisation factors: <b>+</b> favours the gene as a drug target, <b>−</b> counts against it.</div><div class="live" id="prioBox"><div class="pending">Loading …</div></div></section>
+    </div>
+    <section class="card" id="drugCard"><h2>Drugs and clinical candidates</h2><div class="hint">Every drug acting on ${esc(g)}, breast cancer indications first.</div>
+      <div class="live" id="drugBox"><div class="pending">Loading …</div></div></section>
+    <div class="grid3">
+      <section class="card"><h2>Safety liabilities</h2><div class="live" id="safeBox"><div class="pending">Loading …</div></div></section>
+      <section class="card"><h2>Chemical probes</h2><div class="live" id="probeBox"><div class="pending">Loading …</div></div></section>
+      <section class="card"><h2>Top associated diseases</h2><div class="hint">Across all diseases (current Open Targets release).</div><div class="live" id="disBox"><div class="pending">Loading …</div></div></section>
+    </div>`;
+}
+const safeUrl = u => /^https?:\/\//.test(u || "") ? u : null;
+function renderCardLive(i, t) {
+  const card = $("geneCard");
+  card.querySelector(".live-name").textContent = t.approvedName || "";
+  const fd = (t.functionDescriptions || []).map(s => s.replace(/\s*\{ECO:[^}]*\}\.?/g, "").trim()).filter(Boolean);
+  const fn = card.querySelector(".live-func");
+  fn.innerHTML = fd.length ? fd.map(s => `<p style="margin:0 0 6px">${esc(s)}</p>`).join("") : `<span class="muted">No UniProt function description.</span>`;
+  if (fn.scrollHeight > fn.clientHeight + 4) {
+    const b = document.createElement("button"); b.className = "iconbtn"; b.style.cssText = "font-size:12px;padding:2px 8px;margin-top:4px"; b.textContent = "Show more";
+    b.onclick = () => { fn.classList.toggle("open"); b.textContent = fn.classList.contains("open") ? "Show less" : "Show more"; };
+    fn.after(b);
+  }
+  // tractability
+  const tr = t.tractability || [];
+  $("tractBox").innerHTML = tr.length ? `<div class="tract">${MOD.map(([m, l]) => {
+    const it = tr.filter(x => x.modality === m);
+    return `<div><h4>${l}</h4><ul>${it.map(x => `<li class="${x.value ? "yes" : "no"}">${esc(x.label)}</li>`).join("")}</ul></div>`; }).join("")}</div>`
+    : `<div class="pending">No tractability assessment.</div>`;
+  // prioritisation
+  const items = (t.prioritisation?.items || []).filter(x => PRIO[x.key]).sort((a, b) => Object.keys(PRIO).indexOf(a.key) - Object.keys(PRIO).indexOf(b.key));
+  $("prioBox").innerHTML = items.length ? `<div class="prio">${items.map(x => {
+    const v = +x.value, a = Math.min(Math.abs(v), 1), pos = v > 0.05, neg = v < -0.05;
+    const bg = pos ? CG.rgba("#1757ac", .2 + .8 * a) : neg ? CG.rgba("#c42a2b", .2 + .8 * a) : "#efefef";
+    const fg = (pos || neg) && a > .45 ? "#fff" : "#191919";
+    return `<div class="pf" title="${esc(PRIO[x.key])}: ${fmt(v)}"><i style="background:${bg};color:${fg}">${pos ? "+" : neg ? "−" : "0"}</i>${esc(PRIO[x.key])}</div>`; }).join("")}</div>`
+    : `<div class="pending">No prioritisation data.</div>`;
+  // drugs
+  const dc = t.drugAndClinicalCandidates?.rows || [];
+  const isBreast = r => (r.diseases || []).some(d => /breast/i.test(d.disease?.name || d.diseaseFromSource || ""));
+  const drugs = dc.map(r => ({r, b: isBreast(r), s: STAGE_RAW[r.maxClinicalStage] || 0}))
+    .sort((a, b) => (b.b - a.b) || (b.s - a.s) || String(a.r.drug?.name).localeCompare(String(b.r.drug?.name)));
+  $("drugBox").innerHTML = drugs.length ? `<div class="scroll"><table><thead><tr><th>Drug</th><th>Type</th><th>Mechanism</th><th>Max stage</th><th>Indications</th></tr></thead><tbody>${drugs.map(({r, b, s}) => {
+    const dn = (r.diseases || []).map(d => d.disease?.name || d.diseaseFromSource).filter(Boolean);
+    const uniq = [...new Set(dn)].sort((x, y) => /breast/i.test(y) - /breast/i.test(x));
+    const moa = [...new Set((r.drug?.mechanismsOfAction?.rows || []).map(m => m.mechanismOfAction))].join("; ");
+    return `<tr><td>${r.drug ? `<a class="gl" href="${OTWEB}/drug/${esc(r.drug.id)}" target="_blank" rel="noopener">${esc(r.drug.name)}</a>` : "–"}</td>
+      <td class="small">${esc(r.drug?.drugType || "")}</td><td class="small">${esc(moa)}</td><td>${s ? stagePill(s) : esc(r.maxClinicalStage || "–")}</td>
+      <td class="small">${uniq.slice(0, 6).map(x => /breast/i.test(x) ? `<b>${esc(x)}</b>` : esc(x)).join(", ")}${uniq.length > 6 ? ` <span class="muted">+${uniq.length - 6} more</span>` : ""}</td></tr>`; }).join("")}</tbody></table></div>
+    <div class="hint" style="margin-top:6px">${drugs.filter(d => d.b).length} of ${drugs.length} with a breast cancer indication.</div>`
+    : `<div class="pending">No drugs or clinical candidates act on ${esc(T.g[i])} in Open Targets.</div>`;
+  // safety
+  const sl = t.safetyLiabilities || [];
+  $("safeBox").innerHTML = sl.length ? `<div class="scroll"><table><thead><tr><th>Event</th><th>Effect</th><th>Tissue</th><th>Source</th></tr></thead><tbody>${sl.map(x => {
+    const eff = [...new Set((x.effects || []).map(f => [f.direction, f.dosing].filter(Boolean).join(", ")).filter(Boolean))].join("; ");
+    const tis = [...new Set((x.biosamples || []).map(b => b.tissueLabel || b.cellLabel).filter(Boolean))].slice(0, 3).join(", ");
+    const u = safeUrl(x.url) || (x.literature ? `https://europepmc.org/article/MED/${encodeURIComponent(x.literature)}` : null);
+    return `<tr><td>${esc(x.event || x.eventId || "")}</td><td class="small">${esc(eff)}</td><td class="small">${esc(tis)}</td>
+      <td class="small">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(x.datasource || "link")}</a>` : esc(x.datasource || "")}</td></tr>`; }).join("")}</tbody></table></div>`
+    : `<div class="pending">None recorded.</div>`;
+  // probes
+  const cp = (t.chemicalProbes || []).slice().sort((a, b) => (b.isHighQuality - a.isHighQuality) || ((b.probesDrugsScore || 0) - (a.probesDrugsScore || 0)));
+  $("probeBox").innerHTML = cp.length ? `<div class="scroll"><table><thead><tr><th>Probe</th><th>Quality</th><th>Mechanism</th><th>Control</th></tr></thead><tbody>${cp.map(p =>
+    `<tr><td>${esc(p.id)}</td><td class="small">${p.isHighQuality ? "<b>high</b>" : "other"}</td><td class="small">${esc(p.mechanismOfAction || "")}</td><td class="small">${esc(p.control || "")}</td></tr>`).join("")}</tbody></table></div>`
+    : `<div class="pending">None recorded.</div>`;
+  // diseases
+  const ad = t.associatedDiseases?.rows || [];
+  $("disBox").innerHTML = ad.length ? `<div class="hbars">${ad.map(r => `<a href="${OTWEB}/evidence/${t.id}/${esc(r.disease.id)}" target="_blank" rel="noopener" style="color:var(--text)${/breast/i.test(r.disease.name) ? ";font-weight:600" : ""}">${esc(r.disease.name)}</a>
+    <span class="bar"><i style="width:${r.score * 100}%"></i></span><span class="v">${fmt(r.score)}</span>`).join("")}</div>
+    <div class="hint" style="margin-top:6px">${(t.associatedDiseases.count || 0).toLocaleString()} diseases in all.</div>` : `<div class="pending">None.</div>`;
+  renderCrispr();
+}
+
+// CRISPR gene effect (Open Targets / DepMap) vs our RNA
+function renderCrispr() {
+  const t = S.live, i = S.row;
+  if (!t || i === undefined || !$("crisprPlot")) return;
+  const box = $("crisprCard").querySelector(".live");
+  const byId = new Map(M.id.map((id, k) => [id, k]));
+  const screens = [];
+  for (const ts of t.depMapEssentiality || []) for (const s of ts.screens || []) {
+    const k = byId.get(s.depmapId);
+    if (k !== undefined || /breast/i.test(ts.tissueName)) screens.push({...s, k});
+  }
+  if (!screens.some(s => finite(s.geneEffect))) {
+    box.innerHTML = `<div class="pending">DepMap has no CRISPR screen for ${esc(T.g[i])} in breast lines (in the data Open Targets serves).</div>`;
+    $("crisprPlot").hidden = true; $("crisprNote").textContent = ""; return;
+  }
+  box.innerHTML = "";
+  $("crisprPlot").hidden = false;
+  const sym = A.resolve(T.g[i]), rna = sym ? A.rec(sym).r : null, inSet = new Set(set().idx);
+  const ours = screens.filter(s => s.k !== undefined && inSet.has(s.k) && finite(s.geneEffect));
+  const other = screens.filter(s => (s.k === undefined || !inSet.has(s.k)) && finite(s.geneEffect));
+  const yOf = s => s.k !== undefined && rna && finite(rna[s.k]) ? rna[s.k] : finite(s.expression) ? s.expression : null;
+  const subOf = s => M.Subtype[s.k] || "Not annotated";
+  const traces = A.meta.subtypeOrder.map(st => {
+    const pts = ours.filter(s => subOf(s) === st && yOf(s) !== null);
+    return pts.length && {type: "scatter", mode: "markers", name: `${st} (${pts.length})`, x: pts.map(s => s.geneEffect), y: pts.map(yOf),
+      text: pts.map(s => `<b>${esc(M.CellLineName[s.k] || s.cellLineName)}</b> · ${esc(st)}<br>Gene effect ${fmt(s.geneEffect)}<br>RNA ${fmt(yOf(s))}`),
+      hovertemplate: "%{text}<extra></extra>", marker: {size: 10, color: COL[st] || "#8a8a8a", symbol: SYM[st] || "circle", line: {color: "#fff", width: 1}}};
+  }).filter(Boolean);
+  const oth = other.filter(s => yOf(s) !== null);
+  if (oth.length) traces.push({type: "scatter", mode: "markers", name: `Not in our ${set().label} (${oth.length})`, x: oth.map(s => s.geneEffect), y: oth.map(yOf),
+    text: oth.map(s => `<b>${esc(s.cellLineName)}</b> (not in our ${esc(set().label)})<br>Gene effect ${fmt(s.geneEffect)}<br>RNA ${fmt(s.expression)} (Open Targets)`),
+    hovertemplate: "%{text}<extra></extra>", marker: {size: 8, color: "rgba(0,0,0,0)", line: {color: "#8a8a8a", width: 1.5}}});
+  const all = [...ours, ...other], xs = all.map(s => s.geneEffect);
+  const lo = Math.min(-1.2, ...xs) - .1, hi = Math.max(0.4, ...xs) + .1;
+  Plotly.react("crisprPlot", traces, LAY({showlegend: true, legend: {x: 1.01, y: 0.88, yanchor: "top", font: {size: 11}},
+    xaxis: AX(`CRISPR gene effect of ${T.g[i]} (DepMap Chronos, via Open Targets)`, {range: [lo, hi], zeroline: true}),
+    yaxis: AX(`${T.g[i]} RNA log2(TPM+1)`, {rangemode: "tozero"}), margin: {l: 60, r: 10, t: 14, b: 46},
+    shapes: [{type: "line", x0: -1, x1: -1, yref: "paper", y0: 0, y1: 1, line: {color: "#c42a2b", width: 1.5, dash: "dash"}}],
+    annotations: [{x: -1, yref: "paper", y: 1, text: "common essential (−1)", showarrow: false, xanchor: "right", font: {size: 11, color: "#666"}}]}), PCFG);
+  const dep = ours.filter(s => s.geneEffect <= -1), byS = {};
+  dep.forEach(s => { byS[subOf(s)] = (byS[subOf(s)] || 0) + 1; });
+  const nl = new Set(ours.map(s => s.k)).size;
+  $("crisprNote").innerHTML = `${ours.length} screens in ${nl} of our ${set().n} ${esc(set().label)}; ${dep.length} with gene effect ≤ −1` +
+    (dep.length ? ` (${Object.entries(byS).map(([k, v]) => `${esc(k)} ${v}`).join(", ")})` : "") +
+    (oth.length ? `. ${oth.length} more breast screens are of lines not in our ${esc(set().label)}.` : ".") +
+    (t.isEssential ? ` Open Targets flags ${esc(T.g[i])} as a <b>core essential</b> gene (essential in most cell types).` : "");
+}
+
+// ---------------------------------------------------------------- hash and UI
+let lastHash = "";
+function writeHash() {
+  const h = [`set=${S.set}`];
+  if (S.sub !== "All") h.push(`sub=${encodeURIComponent(S.sub)}`);
+  if (S.gene) h.unshift(`gene=${encodeURIComponent(S.gene)}`);
+  lastHash = "#" + h.join("&");
+  history.replaceState(null, "", location.pathname + location.search + lastHash);
+}
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  if (q.get("gene")) S.gene = q.get("gene");
+  if (q.get("set")) S.set = q.get("set");
+  if (q.get("sub")) S.sub = q.get("sub");
+}
+function wireUi() {
+  $("gForm").onsubmit = e => { e.preventDefault(); openGene($("gIn").value); };
+  $("setTabs").onclick = e => { const b = e.target.closest("button"); if (b) setSet(b.dataset.k); };
+  $("subSel").onchange = () => { S.sub = $("subSel").value; refresh(); writeHash();
+    if (S.row !== undefined) renderCardShellKeep(); };
+  $("copyLink").onclick = async () => { writeHash(); try { await navigator.clipboard.writeText(location.href); msg("Link copied"); } catch { msg(location.href); } setTimeout(() => msg(""), 2000); };
+  let tm; const deb = () => { clearTimeout(tm); tm = setTimeout(refresh, 150); };
+  ["fText", "fScore", "fAmp", "fMut"].forEach(id => $(id).addEventListener("input", deb));
+  ["fCcle", "fAssoc", "fDrug", "fTract"].forEach(id => $(id).addEventListener("change", refresh));
+  $("fListGo").onclick = () => {
+    const toks = $("fList").value.split(/[\s,;]+/).filter(Boolean), hit = new Set(), miss = [];
+    toks.forEach(t => { const i = resolveRow(t); if (i === null) miss.push(t); else hit.add(i); });
+    S.list = hit.size ? hit : null;
+    if (S.list) { $("fAssoc").checked = false; $("fCcle").checked = false; }
+    $("fListMsg").textContent = `${hit.size} genes found` + (miss.length ? `; not found: ${miss.slice(0, 12).join(", ")}${miss.length > 12 ? " …" : ""}` : "");
+    refresh();
+  };
+  $("fListClear").onclick = () => { S.list = null; $("fList").value = ""; $("fListMsg").textContent = ""; refresh(); };
+  $("tbl").onclick = e => {
+    const h = e.target.closest("th.sort");
+    if (h) { const k = h.dataset.k; if (S.sort === k) S.desc = !S.desc; else { S.sort = k; S.desc = k !== "g"; } refresh(); return; }
+    const r = e.target.closest("tr.click"); if (r) openGene(T.g[+r.dataset.i]);
+  };
+  $("tMore").onclick = () => { S.shown += 200; renderTable(); };
+  $("mapY").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+    $("mapY").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); S.mapY = b.dataset.k; renderMap(); };
+  $("csv").onclick = () => {
+    const sub = S.sub === "All" ? `all ${set().label}` : S.sub;
+    const head = ["gene", "open_targets_symbol", "ensembl_id", "ot_breast_cancer_score", ...DT.map(k => `ot_${k}`),
+      ...MOD.map(([m]) => `tractability_${m}`), "max_clinical_stage", "n_drugs", "n_safety_liabilities", "n_hq_probes", "core_essential",
+      `median_rna (${sub})`, `pct_amplified (${sub})`, `pct_deep_deleted (${sub})`, `pct_mutated (${sub})`];
+    const lines = [head.map(CG.csvCell).join(",")];
+    for (const i of VIEW) lines.push([T.g[i], T.alias[i] || T.g[i], ensg(i), T.s[i] / 1000, ...DT.map(k => T.d[k][i] / 1000),
+      ...MOD.map((_, j) => TIER[+T.tr[i][j]]), STAGE[T.ph[i]] === "–" ? "" : STAGE[T.ph[i]], T.nd[i], T.sf[i], T.hp[i], T.es[i] ? "yes" : "",
+      ...Object.keys(CCLE_COLS).map(k => ccv(k, i) ?? "")].map(CG.csvCell).join(","));
+    CG.download(`open_targets_breast_${S.set}.csv`, lines);
+  };
+}
+// subtype changed while a card is open: refresh the CCLE tiles and the CRISPR plot, keep the live parts
+function renderCardShellKeep() {
+  const i = S.row; renderCardShell(i);
+  if (S.live && S.live.id === ensg(i)) renderCardLive(i, S.live); else openGene(T.g[i], {scroll: false});
+}
+</script>
+</body>
+</html>

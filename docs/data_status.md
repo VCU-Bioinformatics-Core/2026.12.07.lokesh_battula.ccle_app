@@ -1,7 +1,7 @@
 # Data status: genetic background & expression
 
 What the site holds, what is planned, and what needs a decision. Items are ticked as they ship.
-Last updated: 2026-12-08.
+Last updated: 2026-12-10.
 
 Status: ✅ in the site · ⬜ planned · ❓ to discuss
 
@@ -26,6 +26,8 @@ Status: ✅ in the site · ⬜ planned · ❓ to discuss
 | Germline status (e.g. BRCA1/2) | Not separated in DepMap (tumor-only calling); literature / Cell Model Passports | ❓ | — |
 | Promoter methylation (e.g. BRCA1 silencing) | CCLE 2019 RRBS | ❓ | — |
 | Combined backgrounds (e.g. PIK3CA-mutant and ERBB2-amplified) | Derived from the above | ❓ | — |
+| Target–disease evidence for breast cancer (overall and per data type), tractability, clinical-stage drugs, safety liabilities, chemical probes | Open Targets Platform 26.09 (CC0): snapshot in the site for the table; gene cards fetched live | ✅ | Open Targets Integrated (preview) |
+| CRISPR gene effect (dependency) in breast lines | DepMap CRISPR (Chronos), as served live by Open Targets (CC BY 4.0); release may differ from our 26Q3 omics | ✅ | Open Targets Integrated (preview), gene card only. New: the original request excluded dependency data |
 
 ## Tools
 
@@ -40,6 +42,7 @@ Status: ✅ in the site · ⬜ planned · ❓ to discuss
 - [x] Genome Navigator (`genome.html`): mutations, RNA and copy number per model on the genome (WashU Epigenome Browser), with public epigenomic tracks and your own tracks on request
 - [ ] Genome Navigator: copy-number segments instead of gene-level values
 - [ ] Genome Navigator: epigenomic tracks from more breast models (only MCF-7 in ENCODE; other lines in GEO/Cistrome)
+- [x] Open Targets Integrated (`opentargets.html`, preview, not on the start page yet): ranked table of breast cancer genes with Open Targets evidence, tractability and clinical stage next to our expression / copy number / mutation frequencies; hypothesis map; gene card with drugs, safety, probes, target profile and CRISPR dependency vs RNA
 
 ## Caveats
 
