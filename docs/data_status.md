@@ -27,6 +27,7 @@ Status: ✅ in the site · ⬜ planned · ❓ to discuss
 | Promoter methylation (e.g. BRCA1 silencing) | CCLE 2019 RRBS | ❓ | — |
 | Combined backgrounds (e.g. PIK3CA-mutant and ERBB2-amplified) | Derived from the above | ❓ | — |
 | Target–disease evidence for breast cancer (overall and per data type), tractability, clinical-stage drugs, safety liabilities, chemical probes | Open Targets Platform 26.09 (CC0): snapshot in the site for the table; gene cards fetched live | ✅ | Open Targets Integrated (preview) |
+| Drug-induced expression changes: measured for BT-474 and Hs 578T; predicted for every breast model with RNA (379 drugs × 3 doses, 956 genes) | Tahoe-100M (CC0) via the Zo-1 release (zolabs/zo1, Apache-2.0, gated download); Zo-1 zero-shot rule with CCLE RNA as the control profile | ✅ | Zo-1 drug response (preview). New data type. Predictions capture which genes move, not which models are specifically sensitive |
 | CRISPR gene effect (dependency) in breast lines | DepMap CRISPR (Chronos), as served live by Open Targets (CC BY 4.0); release may differ from our 26Q3 omics | ✅ | Open Targets Integrated (preview), gene card only. New: the original request excluded dependency data |
 
 ## Tools
@@ -43,6 +44,7 @@ Status: ✅ in the site · ⬜ planned · ❓ to discuss
 - [ ] Genome Navigator: copy-number segments instead of gene-level values
 - [ ] Genome Navigator: epigenomic tracks from more breast models (only MCF-7 in ENCODE; other lines in GEO/Cistrome)
 - [x] Open Targets Integrated (`opentargets.html`, preview, not on the start page yet): ranked table of breast cancer genes with Open Targets evidence, tractability and clinical stage next to our expression / copy number / mutation frequencies; hypothesis map; gene card with drugs, safety, probes, target profile and CRISPR dependency vs RNA
+- [x] Zo-1 drug response (`zo1.html`, preview, not on the start page yet): predicted expression changes for 379 Tahoe drugs per breast model (heatmap by subtype, response size, top up/down genes, drug ranking), with measured Tahoe responses and drug-specific ranks for BT-474 and Hs 578T; HMEL (non-cancerous) included as a reference line
 
 ## Caveats
 

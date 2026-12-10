@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zo-1 drug response · breast cancer models</title>
+<style>
+  :root { --surface: #ffffff; --page: #f6f7f9; --text: #191919; --text2: #666666; --line: #e3e5e8;
+          --accent: #2370cd; --chip: #eef3fb; --up: #c42a2b; --down: #1757ac; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--page); color: var(--text);
+         font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header { background: var(--surface); border-bottom: 1px solid var(--line); padding: 12px 28px 0;
+           position: sticky; top: 0; z-index: 20; }
+  .home { font-size: 13px; color: var(--accent); text-decoration: none; }
+  h1 { font-size: 20px; margin: 2px 0 0; display: inline-block; }
+  .sub { color: var(--text2); font-size: 13px; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+         background: #fff1d6; color: #8a5a00; vertical-align: 3px; margin-left: 6px; letter-spacing: .02em; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-top: 8px; }
+  form.dform { display: inline-flex; gap: 6px; }
+  .dinput { font: inherit; font-weight: 600; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; width: 240px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; background: var(--surface); padding: 6px 12px; font: inherit; cursor: pointer; color: var(--text2); }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: var(--accent); color: #fff; }
+  .seg.small button { padding: 3px 9px; font-size: 12.5px; }
+  select, input[type=search] { font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--line);
+         border-radius: 8px; background: var(--surface); color: var(--text); }
+  .primary { border: 0; background: var(--accent); color: #fff; border-radius: 8px; padding: 6px 14px; font: inherit;
+             font-weight: 600; cursor: pointer; }
+  .iconbtn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 5px 10px; cursor: pointer;
+             font: inherit; font-size: 13px; color: var(--text); text-decoration: none; display: inline-block; }
+  .iconbtn:hover, .primary:hover { filter: brightness(.97); }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 0; align-items: center; }
+  .chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 2px 10px; font: inherit;
+          font-size: 12px; cursor: pointer; color: var(--text); }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  nav.toc { display: flex; gap: 2px; margin-top: 6px; overflow-x: auto; }
+  nav.toc a { font-size: 12.5px; color: var(--text2); text-decoration: none; padding: 6px 10px 8px; border-bottom: 2px solid transparent; white-space: nowrap; }
+  nav.toc a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  main { max-width: 1480px; margin: 0 auto; padding: 16px 28px 60px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 12px;
+          margin-bottom: 16px; scroll-margin-top: 190px; }
+  .card h2 { font-size: 15px; margin: 0 0 2px; }
+  .card h3 { font-size: 13.5px; margin: 0 0 4px; }
+  .hint { color: var(--text2); font-size: 12.5px; margin-bottom: 6px; max-width: 1150px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 1150px) { .grid2 { grid-template-columns: 1fr; } }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 6px 0; }
+  .row label { font-size: 13px; display: inline-flex; gap: 5px; align-items: center; color: var(--text); }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  th, td { text-align: left; padding: 4px 7px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { position: sticky; top: 0; background: var(--surface); white-space: nowrap; font-weight: 600; color: var(--text2); font-size: 12px; z-index: 1; }
+  th.sort { cursor: pointer; } th.sort:hover { color: var(--accent); } th.on { color: var(--text); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.click { cursor: pointer; } tr.click:hover { background: var(--chip); } tr.on { background: #e2ecfa; }
+  .tablewrap { max-height: 520px; overflow: auto; border-top: 1px solid var(--line); }
+  .gl { color: var(--accent); font-weight: 600; text-decoration: none; }
+  .gl:hover { text-decoration: underline; }
+  .xl { font-size: 11px; color: var(--text2); text-decoration: none; margin-left: 4px; }
+  .xl:hover { color: var(--accent); text-decoration: underline; }
+  .muted { color: var(--text2); }
+  .up { color: var(--up); } .down { color: var(--down); }
+  .note { background: #fff8e6; border: 1px solid #f2d59b; border-radius: 10px; padding: 6px 12px; font-size: 12.5px; margin: 6px 0; max-width: 1150px; }
+  .err { background: #fdecec; border: 1px solid #f1b8b5; border-radius: 10px; padding: 8px 12px; font-size: 13px; margin: 6px 0; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin-top: 6px; }
+  .tile { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+  .tile b { display: block; font-size: 19px; font-variant-numeric: tabular-nums; }
+  .tile span { color: var(--text2); font-size: 12px; }
+  .mname { font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--text2); margin: 4px 0; }
+  details.methods summary { cursor: pointer; font-weight: 600; }
+  details.methods div { font-size: 13px; max-width: 1150px; }
+  details.methods li { margin: 3px 0; }
+  details.inner summary { cursor: pointer; font-size: 12.5px; color: var(--accent); font-weight: 400; }
+  code { font-size: 12px; background: var(--page); padding: 1px 5px; border-radius: 4px; }
+  footer { color: var(--text2); font-size: 12px; text-align: center; margin-top: 24px; }
+</style>
+<script src="plotly-3.4.0.min.js"></script>
+<script src="common.js"></script>
+</head>
+<body>
+<header>
+  <a class="home" href="index.html">← All tools</a>
+  <div><h1>Zo-1 drug response</h1><span class="tag">PREVIEW</span>
+    <span class="sub" style="margin-left:8px">Predicted gene-expression changes after drug treatment for the breast
+      <span class="lbl">cell lines</span>, from the Zo-1 model and the Tahoe-100M drug screen.</span></div>
+  <div class="controls">
+    <form class="dform" id="dForm" autocomplete="off">
+      <input id="dIn" class="dinput" list="drugOptions" spellcheck="false" placeholder="Drug, e.g. Fulvestrant" aria-label="Drug">
+      <button class="primary" type="submit">Show</button>
+    </form>
+    <span class="sub">Dose</span><div class="seg small" id="doseSeg" role="group" aria-label="Dose"></div>
+    <div class="seg" id="setTabs" role="tablist" aria-label="Model set"></div>
+    <label class="sub">Show <select id="subSel" aria-label="Subtype filter"></select></label>
+    <button class="iconbtn" id="copyLink" title="Copy a link to this view">Copy link</button>
+    <span class="sub" id="loadMsg">Loading …</span>
+  </div>
+  <div class="chips" id="breastChips"><span class="sub">Breast cancer drugs in Tahoe:</span></div>
+  <nav class="toc">
+    <a href="#drugCard">Drug</a><a href="#heatCard">Heatmap</a><a href="#barCard">Response strength</a>
+    <a href="#modelCard">Model</a><a href="#rankCard">Drugs for this model</a><a href="#methods">Methods and validation</a>
+  </nav>
+</header>
+<datalist id="drugOptions"></datalist>
+<main>
+  <div class="note"><b>Predictions, not measurements.</b> Each model's response is predicted from how 48 other cancer cell
+    lines responded in the Tahoe-100M screen, rescaled by the model's own baseline RNA (Zo-1's zero-shot rule). They describe
+    changes in gene expression, not whether the drug kills the cells. Not for clinical use.
+    <span id="valLine"></span><br>
+    <b>Good for:</b> which genes a drug is likely to move in a given model. <b>Not good for:</b> which models are especially
+    sensitive to a drug (for example HER2-amplified lines to HER2 inhibitors, or ER+ lines to fulvestrant). The rule can only
+    rescale the panel's average response, and the Tahoe panel is mostly non-breast lines with a single ER+ line, so
+    subtype-specific drug effects are largely missed (<a href="#methods">validation</a>). For that question, use the measured
+    responses of BT-474 and Hs 578T (★).</div>
+
+  <section class="card" id="drugCard"><div class="muted">Loading …</div></section>
+
+  <section class="card" id="heatCard">
+    <h2>Predicted response across models</h2>
+    <div class="hint">Predicted change in expression (log1p counts, treated minus DMSO) for the genes that respond most. Red: up
+      after treatment, blue: down. Rows are grouped by subtype (color strip on the left). Click a row to open that model.</div>
+    <div class="row"><span class="sub">Genes</span>
+      <div class="seg small" id="gMode"><button data-k="strong" class="on">Strongest response</button><button data-k="var">Most different between models</button></div>
+      <select id="gN" aria-label="Number of genes"><option>30</option><option selected>50</option><option>80</option></select>
+      <button class="iconbtn" id="csv" style="margin-left:auto">Download CSV (all genes, shown models)</button></div>
+    <div class="legend" id="heatLegend"></div>
+    <div id="heatPlot"></div>
+  </section>
+
+  <section class="card" id="barCard">
+    <h2>Predicted overall response size by model</h2>
+    <div class="hint">Size of each model's predicted response relative to the Tahoe panel average for this drug and dose (1 = same
+      as the average line). Models whose baseline RNA is high for the drug-responsive genes get a bigger predicted response.
+      This mostly reflects the model, not the drug: the same models come out on top for most drugs. It is <b>not</b> a measure of
+      drug-specific sensitivity (<span id="rankLine"></span>). Click a bar to open that model.</div>
+    <div id="barPlot" style="height:360px"></div>
+  </section>
+
+  <section class="card" id="modelCard"><div class="muted">Click a model in the heatmap or bar chart.</div></section>
+
+  <section class="card" id="rankCard">
+    <h2>Drugs for <span id="rankModel">this model</span></h2>
+    <div class="hint">Every drug-dose condition in Tahoe, ranked by the size of this model's predicted response (RMS change over
+      the genes). "vs panel": relative to the average Tahoe line. <span id="mrankHint"></span> Click a row to show that drug.</div>
+    <div class="row">
+      <input type="search" id="rText" placeholder="Filter drugs" aria-label="Filter drugs" style="width:200px">
+      <label><input type="checkbox" id="rBreast"> Breast cancer drugs only</label>
+      <label><input type="checkbox" id="rTop" checked> Highest dose only</label>
+      <label id="rSortWrap" hidden><input type="checkbox" id="rSortM"> Sort by measured rank</label>
+      <span class="sub" id="rCount"></span>
+    </div>
+    <div class="tablewrap"><table id="rTbl"></table></div>
+  </section>
+
+  <details class="card methods" id="methods">
+    <summary>Methods and validation</summary>
+    <div>
+      <ul>
+        <li><b>Zo-1</b> (Brilli &amp; Georgila, <i>Retrieval, not pretraining: Zo-1 sets the state of the art in single-cell
+          perturbation prediction</i>, <a href="https://arxiv.org/abs/2612.04139">arXiv:2612.04139</a>, 2026; preprint, not peer
+          reviewed). Code and weights: <a href="https://huggingface.co/zolabs/zo1">huggingface.co/zolabs/zo1</a> (Apache-2.0),
+          revision <code id="mRev"></code>.</li>
+        <li><b>What is computed.</b> For a cell line whose drug responses were never measured, Zo-1 predicts the panel's average
+          response to the drug-dose condition, rescaled gene by gene by the line's control expression relative to the panel's
+          average control expression (paper Eq. 11, γ = 1): Δ<sub>c,g</sub> = x<sub>g</sub> · (φ<sub>c,g</sub> + ε) /
+          (φ̄<sub>g</sub> + ε). x is the mean measured response over the donor lines, taken from the Zo-1 release's Tahoe donor
+          table (plate-matched treated minus DMSO means, log1p raw counts).</li>
+        <li><b>Our change: CCLE RNA as the control profile.</b> Zo-1's released code only predicts the five held-out lines it
+          ships with, and the release has no control (DMSO) profiles. So φ is taken from CCLE bulk RNA (<span class="rel">DepMap 26Q3 Public</span>):
+          φ = log1p(<span id="mS"></span> × TPM), for the target model and for every donor line (<span id="mDonors"></span> of the
+          <span id="mTahoe"></span> Tahoe lines are in DepMap); ε = <span id="mEps"></span>. These two settings were chosen on
+          non-breast Tahoe lines. Zo-1's authors did not test bulk RNA as the control; the check below did.</li>
+        <li><b>Validation (leave one line out).</b> Each Tahoe line with CCLE RNA was hidden in turn and predicted from the other
+          lines, then compared with its measured responses (Pearson correlation across genes, averaged over the strongest quarter
+          of conditions for that line). <span id="mVal"></span>
+          <details class="inner"><summary>Per-line results</summary><div class="tablewrap" style="max-height:300px"><table id="vTbl"></table></div></details></li>
+        <li><b>Ranking models (a limitation).</b> In the same test, for each strong condition the lines were ranked by predicted
+          and by measured response size: <span id="mRank"></span></li>
+        <li><b>Genes:</b> <span id="mGenes"></span> of Tahoe's <span id="mGenesT"></span> variable genes, those in the CCLE
+          protein-coding RNA data. Most of the rest are non-coding RNAs.</li>
+        <li><b>Drugs:</b> <span id="mDrugs"></span>. Some breast cancer drugs are not in Tahoe (e.g. tamoxifen, letrozole,
+          talazoparib, capecitabine, eribulin, elacestrant). Aromatase inhibitors (anastrozole) need an androgen substrate that
+          culture medium lacks, so little response is expected in vitro.</li>
+        <li><b>Models outside our CCLE breast set.</b> <span id="mExtra"></span></li>
+        <li><b>Models without RNA</b> in DepMap 26Q3 Public cannot be predicted and are left out: <span id="mNoRna"></span>.</li>
+        <li><b>Organoids:</b> all Tahoe lines are grown in 2D, so predictions for organoids extrapolate further than those for
+          cell lines.</li>
+        <li><b>Response strength</b> = RMS of the predicted change over the genes ÷ the same for the panel average. For the Tahoe
+          lines it uses their leave-one-out prediction.</li>
+      </ul>
+    </div>
+  </details>
+  <footer>Data: Tahoe-100M (Zhang et al. 2026, CC0) via the Zo-1 release (Apache-2.0); DepMap 26Q3 Public (CC BY 4.0).
+    Built 2026-12-08 by the VCU Bioinformatics Core. Plotting: plotly.js (MIT license).</footer>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = CG.esc, fmt = CG.fmt;
+const FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+const PCFG = {displaylogo: false, responsive: true, toImageButtonOptions: {format: "png", scale: 2},
+  modeBarButtonsToRemove: ["lasso2d", "select2d", "autoScale2d", "toggleSpikelines", "hoverCompareCartesian", "hoverClosestCartesian"]};
+const LAY = (o = {}) => ({font: {family: FONT, size: 12, color: "#191919"}, paper_bgcolor: "#fff", plot_bgcolor: "#fff",
+  margin: {l: 54, r: 14, t: 16, b: 46}, showlegend: false, hovermode: "closest",
+  hoverlabel: {bgcolor: "#fff", bordercolor: "#d5d8dc", font: {family: FONT, color: "#191919", size: 12}}, ...o});
+const AX = (title, o = {}) => ({title: {text: title, font: {size: 12, color: "#666"}}, gridcolor: "#eef0f2",
+  zerolinecolor: "#d5d8dc", linecolor: "#d5d8dc", tickfont: {color: "#666", size: 11}, automargin: true, ...o});
+const DIV = [[0, "#1757ac"], [0.25, "#7fa8dc"], [0.5, "#f2f3f5"], [0.75, "#e5928b"], [1, "#c42a2b"]];
+const SETS = {cell_lines: "cell lines", organoids: "organoids"};
+const MARK = m => (m.tahoe ? " ★" : "") + (m.note ? " †" : "");
+
+// ---------------------------------------------------------------- state
+const S = {set: "cell_lines", sub: "All", f: null, d: null, model: null, gMode: "strong", gN: 50};
+let Z, MAG, G, NG, R, RLOO = {}, EXPR, DBYNAME = new Map(), CIDX = new Map(), lastHash = "";
+const DF = new Map();
+const msg = t => { $("loadMsg").textContent = t; };
+const doseLabel = (dr, k) => `${+dr.doses[k]} ${dr.unit === "uM" ? "µM" : dr.unit}`;
+const inSet = () => Z.models.map((m, k) => k).filter(k => Z.models[k].set === S.set);
+const shown = () => inSet().filter(k => S.sub === "All" || Z.models[k].sub === S.sub);
+const col = s => Z.colors[s] || "#c9c9c9";
+
+(async function init() {
+  try {
+    const [a, b] = await Promise.all(["data/zo1/meta.json", "data/zo1/mag.json"].map(async u => {
+      const r = await fetch(u); if (!r.ok) throw new Error(`HTTP ${r.status} for ${u}`); return r.json(); }));
+    Z = a; MAG = b;
+  } catch (e) { $("loadMsg").innerHTML = `<span style="color:#b3261e">${esc(e.message)}</span>`; return; }
+  G = Z.genes; NG = G.length;
+  R = Z.r.map(row => Float64Array.from(row, v => v / 1000));
+  Object.entries(Z.rloo).forEach(([k, row]) => { RLOO[k] = Float64Array.from(row, v => v / 1000); });
+  EXPR = Z.expr.map(row => Float64Array.from(row, v => v / 10));
+  Z.drugs.forEach(d => DBYNAME.set(d.name.toUpperCase(), d));
+  Z.conds.forEach(([f, k], j) => CIDX.set(`${f}|${k}`, j));
+  $("drugOptions").innerHTML = Z.drugs.map(d => `<option value="${esc(d.name)}">${esc(d.cls || "")}</option>`).join("");
+  $("breastChips").insertAdjacentHTML("beforeend", Z.drugs.filter(d => d.breast).map(d =>
+    `<button class="chip" data-f="${d.f}" title="${esc(d.cls)}">${esc(d.name)}</button>`).join(""));
+  const cnt = k => Z.models.filter(m => m.set === k).length;
+  $("setTabs").innerHTML = Object.keys(SETS).filter(cnt).map(k =>
+    `<button data-k="${k}">${SETS[k][0].toUpperCase() + SETS[k].slice(1)} (${cnt(k)})</button>`).join("");
+  methods();
+  readHash();
+  if (S.f === null) { const d = DBYNAME.get("NERATINIB") || Z.drugs[0]; S.f = d.f; S.d = d.doses.length - 1; }
+  wire();
+  await setSet(S.set, true);
+  msg("");
+  window.addEventListener("hashchange", () => { if (location.hash !== lastHash) { readHash(); setSet(S.set, true); } });
+})();
+
+function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("set") && SETS[h.get("set")]) S.set = h.get("set");
+  if (h.get("sub")) S.sub = h.get("sub");
+  const d = h.get("drug") && DBYNAME.get(h.get("drug").toUpperCase());
+  if (d) { S.f = d.f; const k = +h.get("dose"); S.d = Number.isInteger(k) && k >= 0 && k < d.doses.length ? k : d.doses.length - 1; }
+  const m = h.get("model") ? Z.models.findIndex(x => x.id === h.get("model") || x.name.toUpperCase() === h.get("model").toUpperCase()) : -1;
+  S.model = m >= 0 ? m : S.model;
+  if (S.model !== null && Z.models[S.model].set !== S.set) S.set = Z.models[S.model].set;
+}
+function writeHash() {
+  const p = new URLSearchParams({drug: Z.drugs[S.f].name, dose: S.d, set: S.set});
+  if (S.sub !== "All") p.set("sub", S.sub);
+  if (S.model !== null) p.set("model", Z.models[S.model].id);
+  lastHash = "#" + p.toString();
+  history.replaceState(null, "", lastHash);
+}
+
+function wire() {
+  $("dForm").addEventListener("submit", e => { e.preventDefault(); pickDrugName($("dIn").value); });
+  $("dIn").addEventListener("change", () => pickDrugName($("dIn").value, true));
+  $("breastChips").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) pickDrug(+b.dataset.f); });
+  $("doseSeg").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) { S.d = +b.dataset.k; update(); } });
+  $("setTabs").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) setSet(b.dataset.k); });
+  $("subSel").addEventListener("change", () => { S.sub = $("subSel").value; update(); });
+  $("gMode").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b) return;
+    S.gMode = b.dataset.k; $("gMode").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); heat(); });
+  $("gN").addEventListener("change", () => { S.gN = +$("gN").value; heat(); });
+  $("csv").addEventListener("click", downloadCsv);
+  ["rText", "rBreast", "rTop", "rSortM"].forEach(id => $(id).addEventListener("input", ranking));
+  $("copyLink").addEventListener("click", () => {
+    writeHash(); navigator.clipboard?.writeText(location.href).then(() => { $("copyLink").textContent = "Copied"; setTimeout(() => $("copyLink").textContent = "Copy link", 1200); });
+  });
+}
+function pickDrugName(v, quiet) {
+  const d = DBYNAME.get(String(v || "").trim().toUpperCase());
+  if (d) pickDrug(d.f); else if (!quiet) msg(`No Tahoe drug named "${v}". Pick one from the list.`);
+}
+function pickDrug(f, dose) {
+  S.f = f; S.d = dose ?? Z.drugs[f].doses.length - 1; msg(""); update();
+  document.getElementById("drugCard").scrollIntoView({behavior: "smooth", block: "start"});
+}
+async function setSet(k, force = false) {
+  if (!SETS[k] || (k === S.set && !force)) return;
+  S.set = k;
+  $("setTabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.k === k));
+  document.querySelectorAll(".lbl").forEach(e => e.textContent = SETS[k]);
+  const subs = Z.subtypeOrder.map(s => [s, inSet().filter(i => Z.models[i].sub === s).length]).filter(x => x[1]);
+  if (!subs.some(x => x[0] === S.sub)) S.sub = "All";
+  $("subSel").innerHTML = `<option value="All">all ${SETS[k]} (${inSet().length})</option>` +
+    subs.map(([s, n]) => `<option value="${esc(s)}">${esc(s)} (${n})</option>`).join("");
+  $("subSel").value = S.sub;
+  if (S.model === null || Z.models[S.model].set !== k) {
+    const ks = inSet(); S.model = ks.find(i => Z.models[i].tahoe) ?? ks[0] ?? null;
+  }
+  await update();
+}
+
+// ---------------------------------------------------------------- data
+async function drugFile(f) {
+  if (DF.has(f)) return DF.get(f);
+  const p = fetch(`data/zo1/d/${String(f).padStart(3, "0")}.json`).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+    .then(d => { d.xf = d.x.map(row => row.map(v => v === null ? null : v / 1000));
+                 d.mf = {}; Object.entries(d.meas).forEach(([k, a]) => { d.mf[k] = a.map(row => row && row.map(v => v === null ? null : v / 1000)); });
+                 return d; });
+  DF.set(f, p); p.catch(() => DF.delete(f));
+  return p;
+}
+// predicted delta for model k at dose index d of drug file D; measured (Tahoe lines) or null
+function predict(D, k, d) {
+  const x = D.xf[d], meas = D.mf[k] ? D.mf[k][d] : null, n = D.n[d];
+  const r = meas && RLOO[k] ? RLOO[k] : R[k], out = new Float64Array(NG);
+  for (let g = 0; g < NG; g++) {
+    if (x[g] === null) { out[g] = NaN; continue; }
+    const xl = meas && meas[g] !== null && n > 1 ? (x[g] * n - meas[g]) / (n - 1) : x[g];
+    out[g] = xl * r[g];
+  }
+  return {pred: out, meas, panel: meas ? Float64Array.from(x, (v, g) => v === null ? NaN : meas[g] !== null && n > 1 ? (v * n - meas[g]) / (n - 1) : v) : Float64Array.from(x, v => v ?? NaN)};
+}
+const rmsOf = a => { let s = 0, n = 0; for (const v of a) if (Number.isFinite(v)) { s += v * v; n++; } return n ? Math.sqrt(s / n) : NaN; };
+const pear = (a, b) => { const x = [], y = []; for (let i = 0; i < a.length; i++) if (Number.isFinite(a[i]) && b[i] !== null && Number.isFinite(b[i])) { x.push(a[i]); y.push(b[i]); }
+  return x.length > 3 ? CG.pearson(x, y) : null; };
+
+// ---------------------------------------------------------------- render
+let CUR = null;   // {D, preds: Map(k -> predict result)}
+async function update() {
+  const dr = Z.drugs[S.f];
+  if (S.d === null || S.d >= dr.doses.length) S.d = dr.doses.length - 1;
+  $("dIn").value = dr.name;
+  $("doseSeg").innerHTML = dr.doses.map((v, k) => `<button data-k="${k}" class="${k === S.d ? "on" : ""}">${esc(doseLabel(dr, k))}</button>`).join("");
+  $("breastChips").querySelectorAll("[data-f]").forEach(b => b.classList.toggle("on", +b.dataset.f === S.f));
+  msg(`Loading ${dr.name} …`);
+  let D;
+  try { D = await drugFile(S.f); } catch (e) { msg(`Could not load ${dr.name}: ${e.message}`); return; }
+  msg("");
+  const preds = new Map();
+  for (const k of inSet()) preds.set(k, predict(D, k, S.d));
+  CUR = {D, preds};
+  drugCard(); heat(); bars(); modelCard(); ranking(); writeHash();
+}
+
+function drugCard() {
+  const dr = Z.drugs[S.f], j = CIDX.get(`${S.f}|${S.d}`), nx = Z.nx[j] / 1000;
+  const all = Z.nx.slice().sort((a, b) => a - b), pct = Math.round(100 * all.filter(v => v <= Z.nx[j]).length / all.length);
+  const tg = dr.targets.length ? dr.targets.map(g => `<a class="gl" href="opentargets.html#gene=${encodeURIComponent(g)}" title="Open Targets card">${esc(g)}</a>`).join(", ") : "–";
+  const weak = pct < 25;
+  $("drugCard").innerHTML = `<h2>${esc(dr.name)} · ${esc(doseLabel(dr, S.d))}</h2>
+    <div class="tiles">
+      <div class="tile"><span>Class</span><b style="font-size:15px">${esc(dr.cls || "not annotated here")}</b></div>
+      <div class="tile"><span>Main targets</span><b style="font-size:15px">${tg}</b></div>
+      <div class="tile"><span>Panel response size (RMS Δ)</span><b>${fmt(nx, 3)}</b><span>${pct}th percentile of all Tahoe conditions</span></div>
+      <div class="tile"><span>Tahoe lines measured</span><b>${CUR.D.n[S.d]}</b><span>of ${Z.validation.donors} donor lines</span></div>
+    </div>
+    ${weak ? `<div class="note">The Tahoe lines barely respond to this drug at this dose (bottom quarter of all conditions), so the
+      predictions below are mostly noise. ${S.d < dr.doses.length - 1 ? "Try a higher dose." : "This is already the highest dose Tahoe tested."}</div>` : ""}`;
+}
+
+function geneOrder(ks) {
+  const sc = new Float64Array(NG);
+  for (let g = 0; g < NG; g++) {
+    const v = ks.map(k => CUR.preds.get(k).pred[g]).filter(Number.isFinite);
+    if (!v.length) { sc[g] = -1; continue; }
+    if (S.gMode === "strong") sc[g] = v.reduce((a, b) => a + Math.abs(b), 0) / v.length;
+    else { const m = v.reduce((a, b) => a + b, 0) / v.length; sc[g] = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length); }
+  }
+  return Array.from(sc.keys()).sort((a, b) => sc[b] - sc[a]).slice(0, S.gN);
+}
+
+function heat() {
+  const ks = shown();
+  if (!ks.length) { Plotly.purge("heatPlot"); $("heatPlot").innerHTML = '<div class="muted">No models.</div>'; return; }
+  const gs = geneOrder(ks);
+  const z = ks.map(k => gs.map(g => { const v = CUR.preds.get(k).pred[g]; return Number.isFinite(v) ? v : null; }));
+  const av = []; z.forEach(r => r.forEach(v => { if (v !== null) av.push(Math.abs(v)); }));
+  av.sort((p, q) => p - q);
+  const zmax = av.length ? av[Math.floor(0.98 * (av.length - 1))] || av[av.length - 1] || 1 : 1;   // robust: 98th percentile, darker beyond
+  const names = ks.map(k => Z.models[k].name + MARK(Z.models[k]));
+  const subs = [...new Set(ks.map(k => Z.models[k].sub))];
+  const si = ks.map(k => subs.indexOf(Z.models[k].sub));
+  const nS = subs.length, cs = [];
+  subs.forEach((s, i) => { cs.push([i / nS, col(s)], [(i + 1) / nS - 1e-9, col(s)]); });
+  cs[cs.length - 1][0] = 1;
+  const hov = ks.map(k => gs.map(g => `${esc(Z.models[k].name)} · ${esc(G[g])}`));
+  const h = Math.max(260, ks.length * 13 + 130);
+  $("heatPlot").style.height = h + "px";
+  Plotly.react("heatPlot", [
+    {type: "heatmap", z: si.map(v => [v + 0.5]), x: ["subtype"], y: names, xaxis: "x2", yaxis: "y", zmin: 0, zmax: nS,
+     colorscale: cs, showscale: false, hovertext: ks.map(k => [`${Z.models[k].name}: ${Z.models[k].sub}`]), hoverinfo: "text"},
+    {type: "heatmap", z, x: gs.map(g => G[g]), y: names, zmin: -zmax, zmax, colorscale: DIV, xgap: 1, ygap: 1,
+     colorbar: {title: {text: "Δ (98th pct)", side: "top"}, thickness: 10, len: Math.min(1, 260 / h), y: 1, yanchor: "top"},
+     customdata: hov, hovertemplate: "%{customdata}<br>predicted Δ %{z:.3f}<extra></extra>"}],
+    LAY({margin: {l: 10, r: 10, t: 10, b: 70}, xaxis: AX("", {domain: [0.035, 1], tickangle: -60, tickfont: {size: 10, color: "#444"}, showgrid: false}),
+      xaxis2: {domain: [0, 0.025], showticklabels: false, showgrid: false, zeroline: false},
+      yaxis: AX("", {autorange: "reversed", anchor: "x2", tickmode: "array", tickvals: names, ticktext: names,
+        tickfont: {size: 10.5, color: "#333"}, showgrid: false, automargin: true})}), PCFG);
+  const hp = $("heatPlot");
+  hp.removeAllListeners?.("plotly_click");
+  hp.on("plotly_click", ev => { const p = ev.points[0]; const i = names.indexOf(p.y); if (i >= 0) selectModel(ks[i]); });
+  $("heatLegend").innerHTML = subs.map(s => `<span><i class="sw" style="background:${col(s)}"></i>${esc(s)}</span>`).join("") +
+    `<span>★ in Tahoe (measured response available)</span>` + (ks.some(k => Z.models[k].note) ? `<span>† not one of our CCLE breast cancer models (see Methods)</span>` : "");
+}
+
+function bars() {
+  const ks = shown(), j = CIDX.get(`${S.f}|${S.d}`);
+  const rows = ks.map(k => ({k, v: MAG.rel[k][j] / 100})).sort((a, b) => b.v - a.v);
+  Plotly.react("barPlot", [{type: "bar", x: rows.map(r => Z.models[r.k].name + MARK(Z.models[r.k])), y: rows.map(r => r.v),
+    marker: {color: rows.map(r => col(Z.models[r.k].sub)), line: {color: rows.map(r => r.k === S.model ? "#191919" : "#fff"), width: rows.map(r => r.k === S.model ? 2 : 1)}},
+    customdata: rows.map(r => Z.models[r.k].sub), hovertemplate: "%{x}<br>%{customdata}<br>%{y:.2f}× panel average<extra></extra>"}],
+    LAY({xaxis: AX("", {tickangle: -60, tickfont: {size: 10, color: "#444"}}), yaxis: AX("Predicted response vs panel average (×)", {rangemode: "tozero"}),
+      shapes: [{type: "line", xref: "paper", x0: 0, x1: 1, y0: 1, y1: 1, line: {color: "#888", dash: "dash", width: 1}}],
+      margin: {l: 60, r: 10, t: 10, b: 110}, bargap: 0.15}), PCFG);
+  const bp = $("barPlot");
+  bp.removeAllListeners?.("plotly_click");
+  bp.on("plotly_click", ev => selectModel(rows[ev.points[0].pointIndex].k));
+}
+
+function selectModel(k) { S.model = k; bars(); modelCard(); ranking(); writeHash();
+  $("modelCard").scrollIntoView({behavior: "smooth", block: "start"}); }
+
+function geneLinks(g) {
+  return `<a class="gl" href="explorer.html#gene=${encodeURIComponent(g)}" title="Gene Explorer">${esc(g)}</a>` +
+    `<a class="xl" href="opentargets.html#gene=${encodeURIComponent(g)}" title="Open Targets card">OT</a>`;
+}
+
+function modelCard() {
+  const k = S.model;
+  if (k === null || !CUR.preds.has(k)) { $("modelCard").innerHTML = '<div class="muted">Click a model in the heatmap or bar chart.</div>'; return; }
+  const m = Z.models[k], P = CUR.preds.get(k), dr = Z.drugs[S.f], j = CIDX.get(`${S.f}|${S.d}`);
+  $("rankModel").textContent = m.name;
+  const idx = Array.from(P.pred.keys()).filter(g => Number.isFinite(P.pred[g]));
+  const up = idx.slice().sort((a, b) => P.pred[b] - P.pred[a]).slice(0, 20).filter(g => P.pred[g] > 0);
+  const dn = idx.slice().sort((a, b) => P.pred[a] - P.pred[b]).slice(0, 20).filter(g => P.pred[g] < 0);
+  const hasM = !!P.meas;
+  const tbl = (gs, cls) => `<table><tr><th>Gene</th><th class="num">Predicted Δ</th>${hasM ? '<th class="num">Measured Δ</th>' : ""}<th class="num">Panel avg Δ</th><th class="num">Baseline RNA</th></tr>` +
+    gs.map(g => `<tr><td>${geneLinks(G[g])}</td><td class="num ${cls}">${fmt(P.pred[g], 3)}</td>${hasM ? `<td class="num">${fmt(P.meas[g], 3)}</td>` : ""}<td class="num muted">${fmt(P.panel[g], 3)}</td><td class="num">${fmt(EXPR[k][g], 1)}</td></tr>`).join("") + "</table>";
+  const rPred = hasM ? pear(P.pred, P.meas) : null, rBase = hasM ? pear(P.panel, P.meas) : null;
+  $("modelCard").innerHTML = `<div class="mname">${esc(m.name)}${esc(MARK(m))}</div>
+    <div class="sub"><i class="sw" style="background:${col(m.sub)}"></i>${esc(m.sub)} · ${esc(m.id)} · ${esc(SETS[m.set].replace(/s$/, ""))} ·
+      ${esc(dr.name)} ${esc(doseLabel(dr, S.d))} · predicted response ${fmt(MAG.rel[k][j] / 100)}× the panel average</div>
+    ${m.note ? `<div class="note">† ${esc(m.note)}</div>` : ""}
+    ${m.tahoe ? `<div class="note">★ ${esc(m.tahoe)} is one of the Tahoe-100M lines, so its measured response is shown next to the prediction.
+      The prediction leaves this line out of the donor panel, as if it had never been measured.${hasM ? ` Correlation with the measured response
+      across genes: <b>${fmt(rPred)}</b> (panel average alone: ${fmt(rBase)}).` : " Not measured at this dose."}
+      ${Z.mrank[k] && Z.mrank[k][j] !== null ? ` Measured drug-specific response: <b>${Z.mrank[k][j]} of ${Z.mrankN[j]}</b> Tahoe lines
+      (rank after dividing each line's response by its usual response size; 1 = most responsive).` : ""}</div>` : ""}
+    <div class="grid2" style="margin-top:8px">
+      <div><h3>Predicted to go up</h3>${up.length ? tbl(up, "up") : '<div class="muted">None.</div>'}</div>
+      <div><h3>Predicted to go down</h3>${dn.length ? tbl(dn, "down") : '<div class="muted">None.</div>'}</div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div><h3>Prediction vs panel average</h3><div class="hint">Each dot is a gene. Above the diagonal on the right (or below it on
+        the left): the model's baseline RNA boosts the response; toward zero: damps it. Color: baseline RNA, log2(TPM+1).</div><div id="scPanel" style="height:360px"></div></div>
+      <div><h3>${hasM ? "Prediction vs measured (Tahoe)" : "Measured response"}</h3>${hasM ? `<div class="hint">Each dot is a gene: predicted (leave-one-out) against the
+        measured response of ${esc(m.tahoe)} in Tahoe-100M.</div><div id="scMeas" style="height:360px"></div>` :
+        `<div class="muted" style="padding:20px 4px">${m.tahoe ? "This dose was not measured for this line." : "Not measured: this model is not one of the Tahoe-100M lines. Only BT-474 and Hs 578T are."}</div>`}</div>
+    </div>`;
+  const lab = idx.map(g => G[g]);
+  const lim = (a, b) => { let v = 0; idx.forEach(g => { v = Math.max(v, Math.abs(a[g]), Math.abs(b[g])); }); return v * 1.05 || 1; };
+  const l1 = lim(P.panel, P.pred);
+  Plotly.react("scPanel", [{type: "scattergl", mode: "markers", x: idx.map(g => P.panel[g]), y: idx.map(g => P.pred[g]), text: lab,
+    marker: {size: 6, color: idx.map(g => EXPR[k][g]), colorscale: [[0, "#e3eefc"], [0.5, "#338ced"], [1, "#0e3d7e"]], showscale: true,
+      colorbar: {thickness: 8, title: {text: "RNA", side: "top"}}, line: {width: 0}},
+    hovertemplate: "%{text}<br>panel avg %{x:.3f}<br>predicted %{y:.3f}<extra></extra>"}],
+    LAY({xaxis: AX("Panel average Δ", {range: [-l1, l1]}), yaxis: AX(`Predicted Δ, ${m.name}`, {range: [-l1, l1]}),
+      shapes: [{type: "line", x0: -l1, y0: -l1, x1: l1, y1: l1, line: {color: "#aaa", dash: "dot", width: 1}}]}), PCFG);
+  if (hasM) {
+    const ok = idx.filter(g => P.meas[g] !== null), l2 = lim(P.pred, P.meas.map(v => v ?? 0));
+    Plotly.react("scMeas", [{type: "scattergl", mode: "markers", x: ok.map(g => P.meas[g]), y: ok.map(g => P.pred[g]), text: ok.map(g => G[g]),
+      marker: {size: 6, color: "#257de0", opacity: 0.7, line: {width: 0}}, hovertemplate: "%{text}<br>measured %{x:.3f}<br>predicted %{y:.3f}<extra></extra>"}],
+      LAY({xaxis: AX(`Measured Δ, ${m.tahoe}`, {range: [-l2, l2]}), yaxis: AX("Predicted Δ (leave-one-out)", {range: [-l2, l2]}),
+        shapes: [{type: "line", x0: -l2, y0: -l2, x1: l2, y1: l2, line: {color: "#aaa", dash: "dot", width: 1}}],
+        annotations: [{xref: "paper", yref: "paper", x: 0.02, y: 0.98, showarrow: false, align: "left", text: `r = ${fmt(rPred)}`, font: {size: 12}}]}), PCFG);
+  }
+}
+
+function ranking() {
+  const k = S.model;
+  if (k === null) { $("rTbl").innerHTML = ""; return; }
+  const q = $("rText").value.trim().toUpperCase(), bo = $("rBreast").checked, top = $("rTop").checked;
+  const MR = Z.mrank[k] || null, mt = Z.models[k].tahoe;
+  $("rSortWrap").hidden = !MR;
+  $("mrankHint").innerHTML = MR ? `"Measured rank": where ${esc(mt)}'s <b>measured</b> response to the condition ranks among the Tahoe lines,
+    after dividing each line's response by its usual response size (1 = responds most, relative to how it responds to drugs in general).` : "";
+  const rows = [];
+  Z.conds.forEach(([f, d], j) => {
+    const dr = Z.drugs[f];
+    if (bo && !dr.breast) return;
+    if (top && d !== dr.doses.length - 1) return;
+    if (q && !dr.name.toUpperCase().includes(q) && !(dr.cls || "").toUpperCase().includes(q)) return;
+    const rel = MAG.rel[k][j] / 100;
+    rows.push({f, d, j, rel, abs: rel * Z.nx[j] / 1000, mr: MR ? MR[j] : null});
+  });
+  const byM = MR && $("rSortM").checked;
+  rows.sort((a, b) => byM ? (a.mr ?? 1e9) - (b.mr ?? 1e9) || b.abs - a.abs : b.abs - a.abs);
+  $("rCount").textContent = `${rows.length} conditions`;
+  $("rTbl").innerHTML = `<tr><th>#</th><th>Drug</th><th>Dose</th><th>Class</th><th class="num">Predicted response (RMS Δ)</th><th class="num">vs panel</th>${MR ? '<th class="num">Measured rank</th>' : ""}</tr>` +
+    rows.slice(0, 300).map((r, i) => { const dr = Z.drugs[r.f]; const on = r.f === S.f && r.d === S.d;
+      return `<tr class="click${on ? " on" : ""}" data-f="${r.f}" data-d="${r.d}"><td class="num muted">${i + 1}</td><td>${esc(dr.name)}${dr.breast ? ' <span class="muted small">· breast</span>' : ""}</td>
+        <td class="num">${esc(doseLabel(dr, r.d))}</td><td class="muted">${esc(dr.cls || "")}</td><td class="num">${fmt(r.abs, 3)}</td><td class="num">${fmt(r.rel)}×</td>${MR ? `<td class="num">${r.mr === null ? "–" : `${r.mr} of ${Z.mrankN[r.j]}`}</td>` : ""}</tr>`; }).join("");
+  $("rTbl").onclick = e => { const tr = e.target.closest("tr[data-f]"); if (tr) pickDrug(+tr.dataset.f, +tr.dataset.d); };
+}
+
+function downloadCsv() {
+  const ks = shown(), dr = Z.drugs[S.f];
+  const lines = [["gene", ...ks.map(k => Z.models[k].name + " (" + Z.models[k].id + ")")].map(CG.csvCell).join(",")];
+  for (let g = 0; g < NG; g++) lines.push([G[g], ...ks.map(k => { const v = CUR.preds.get(k).pred[g]; return Number.isFinite(v) ? v.toFixed(4) : ""; })].map(CG.csvCell).join(","));
+  CG.download(`zo1_predicted_delta_${dr.name.replace(/[^A-Za-z0-9]+/g, "_")}_${dr.doses[S.d]}${dr.unit}_${S.set}.csv`, lines);
+}
+
+function methods() {
+  const V = Z.validation, mn = V.mean;
+  $("mRev").textContent = Z.zo1.revision.slice(0, 7);
+  $("mS").textContent = Z.s; $("mEps").textContent = Z.eps;
+  $("mDonors").textContent = V.donors; $("mTahoe").textContent = V.tahoeLines;
+  $("mGenes").textContent = NG.toLocaleString(); $("mGenesT").textContent = V.nGenesTahoe.toLocaleString();
+  const nb = Z.drugs.filter(d => d.breast).length;
+  $("mDrugs").textContent = `${Z.drugs.length} Tahoe drugs at ${Z.conds.length / Z.drugs.length | 0} doses each (${Z.conds.length.toLocaleString()} conditions), ${nb} of them used for breast cancer (pinned at the top)`;
+  const lines = Object.entries(V.lines), br = Z.models.filter(m => m.tahoe).map(m => m.tahoe);
+  const brTxt = br.map(l => `${l}: ${fmt(V.lines[l].base)} → <b>${fmt(V.lines[l].zo1)}</b>`).join("; ");
+  $("mVal").innerHTML = `Over ${lines.length} lines: panel average alone r = ${fmt(mn.base)}; with the CCLE rescaling r = <b>${fmt(mn.zo1)}</b>,
+    better in ${V.wins} of ${lines.length} lines (all conditions: ${fmt(mn.baseAll)} → ${fmt(mn.zo1All)}). Breast lines (not used to choose
+    the settings): ${brTxt}. On the line-specific part of the response (prediction minus panel average against measured minus panel
+    average), r = ${fmt(mn.spec)}.`;
+  $("valLine").innerHTML = `In a leave-one-line-out test on the Tahoe lines, the rescaling raised the correlation with measured responses
+    from ${fmt(mn.base)} to ${fmt(mn.zo1)} (<a href="#methods">Methods</a>).`;
+  const rk = V.rank;
+  $("mRank").innerHTML = `median Spearman ${fmt(rk.raw)} for the raw response size, which mostly tracks how strongly a line responds to
+    drugs in general, and only ${fmt(rk.norm)} once each line's usual response size is divided out (${rk.nCond} conditions). So the
+    predictions do not tell which models are specifically sensitive to a drug. The measured Tahoe responses do: relative to its usual
+    response, BT-474 (HER2-amplified) is among the most responsive of the 50 lines to neratinib, tucatinib and lapatinib.`;
+  $("rankLine").textContent = `across-line ranking of the drug-specific part, Spearman ${fmt(rk.norm)}`;
+  $("vTbl").innerHTML = `<tr><th>Tahoe line</th><th class="num">Panel average r</th><th class="num">Zo-1 + CCLE r</th><th class="num">Line-specific r</th><th class="num">Conditions</th></tr>` +
+    lines.sort((a, b) => b[1].zo1 - a[1].zo1).map(([l, v]) => `<tr${br.includes(l) ? ' style="font-weight:600"' : ""}><td>${esc(l)}${br.includes(l) ? " ★" : ""}</td><td class="num">${fmt(v.base)}</td><td class="num">${fmt(v.zo1)}</td><td class="num">${fmt(v.spec)}</td><td class="num">${v.n}</td></tr>`).join("");
+  $("mNoRna").textContent = Z.noRna.length ? Z.noRna.join(", ") : "none";
+  const ex = Z.models.filter(m => m.note);
+  $("mExtra").innerHTML = `Tahoe-100M has only two breast lines, BT-474 and Hs 578T, and both are among our CCLE models (marked ★, with
+    their measured responses). No breast lines from outside CCLE are available in Tahoe or in DepMap's RNA data.` +
+    (ex.length ? ` The page also includes ${ex.map(m => `<b>${esc(m.name)}</b> †`).join(", ")}: ${ex.map(m => esc(m.note)).join(" ")}` : "");
+}
+</script>
+</body>
+</html>
